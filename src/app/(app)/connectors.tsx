@@ -357,13 +357,26 @@ export default function ConnectorsScreen() {
       return;
     }
 
-    const [{ data: members }, { data: allyUsers }] = await Promise.all([
+    // 지금 매칭을 제안할 수 있는지도 함께 본다: 쉬는 중 · 만남 중(진행 중인 소개) · 이용권 없음
+    const [{ data: members }, { data: allyUsers }, { data: m1 }, { data: m2 }, { data: pays }, allyPaused] = await Promise.all([
       supabase
         .from('users')
         .select('id, name, gender, age, photo_urls, height, location, job, education, bio, religion, smoking, drinking, body_type, withdrawn_at, suspended_at')
         .in('id', memberIds),
       supabase.from('users').select('id, name').in('id', allyIds),
+      supabase.from('match_requests').select('hopeful_1_id, hopeful_2_id, status, settlement_completed, closed_reason').in('hopeful_1_id', memberIds),
+      supabase.from('match_requests').select('hopeful_1_id, hopeful_2_id, status, settlement_completed, closed_reason').in('hopeful_2_id', memberIds),
+      supabase.from('payments').select('hopeful_id, connector_id, sessions_remaining').in('hopeful_id', memberIds).eq('status', 'paid').gt('sessions_remaining', 0),
+      fetchPausedIds(memberIds).catch(() => new Set<string>()),
     ]);
+    const busyIds = new Set<string>();
+    for (const m of [...(m1 || []), ...(m2 || [])] as any[]) {
+      if (m.status === 'rejected' || m.settlement_completed || m.closed_reason) continue;
+      busyIds.add(m.hopeful_1_id); busyIds.add(m.hopeful_2_id);
+    }
+    const creditKey = new Set(((pays || []) as any[]).map((p) => `${p.hopeful_id}|${p.connector_id}`));
+    const allyStatus = (id: string): string | null =>
+      allyPaused.has(id) ? '쉬는 중' : busyIds.has(id) ? '만남 중' : !creditKey.has(`${id}|${memberToConnector.get(id)}`) ? '이용권 없음' : null;
     setAllyMembers(
       // 탈퇴·정지된 동맹 회원은 소개할 수 없으니 빼고 보여 준다 (홈의 '동맹 회원 n명'과 같은 기준)
       (members || []).filter((m: any) => !m.withdrawn_at && !m.suspended_at).map((m: any) => ({
@@ -372,7 +385,10 @@ export default function ConnectorsScreen() {
         verified: false,
         ally_connector_id: memberToConnector.get(m.id),
         ally_connector_name: (allyUsers || []).find((u: any) => u.id === memberToConnector.get(m.id))?.name || '동맹 파트너',
+        ally_block: allyStatus(m.id),
       }))
+      // 지금 제안할 수 있는 회원을 위로
+      .sort((a: any, b: any) => (a.ally_block ? 1 : 0) - (b.ally_block ? 1 : 0))
     );
   }
 
@@ -738,13 +754,24 @@ export default function ConnectorsScreen() {
                 {tabStatus === 'ally' && !!item.ally_connector_id && (
                   <View style={styles.meta}>
                     {/* 이 동맹 회원을 골라 둔 채 매칭 제안 화면을 연다: 내 회원 한 명만 고르면 된다 */}
-                    <TouchableOpacity
-                      style={styles.allyProposeBtn}
-                      onPress={() => router.push({ pathname: '/matching', params: { pick: item.id, pickFrom: item.ally_connector_id } })}
-                      accessibilityLabel={`${item.name} 회원으로 매칭 제안`}
-                    >
-                      <IconText name="heart-outline" text="매칭 제안" style={styles.allyProposeBtnText} />
-                    </TouchableOpacity>
+                    {item.ally_block ? (
+                      // 지금은 제안할 수 없는 회원: 이유를 보여 주고 버튼은 흐리게 (누르면 한 번 더 알려 줌)
+                      <TouchableOpacity
+                        style={[styles.allyProposeBtn, styles.allyProposeBtnOff]}
+                        onPress={() => toast.show(item.ally_block === '이용권 없음' ? '이용권이 없는 회원이에요. 담당 파트너에게 채팅으로 물어보세요' : item.ally_block === '만남 중' ? '다른 소개가 진행 중인 회원이에요. 끝나면 제안할 수 있어요' : '소개를 잠시 쉬고 있는 회원이에요', 'info')}
+                        accessibilityLabel={`${item.name} ${item.ally_block}`}
+                      >
+                        <Text style={styles.allyProposeBtnOffT}>{item.ally_block}</Text>
+                      </TouchableOpacity>
+                    ) : (
+                      <TouchableOpacity
+                        style={styles.allyProposeBtn}
+                        onPress={() => router.push({ pathname: '/matching', params: { pick: item.id, pickFrom: item.ally_connector_id } })}
+                        accessibilityLabel={`${item.name} 회원으로 매칭 제안`}
+                      >
+                        <IconText name="heart-outline" text="매칭 제안" style={styles.allyProposeBtnText} />
+                      </TouchableOpacity>
+                    )}
                     <TouchableOpacity
                       style={styles.chatShortcutBtn}
                       onPress={() => router.push({ pathname: '/chat', params: { with: item.ally_connector_id, name: item.ally_connector_name } })}
@@ -1221,6 +1248,8 @@ export default function ConnectorsScreen() {
 }
 
 const styles = StyleSheet.create({
+  allyProposeBtnOff: { borderColor: '#E4E1EA', backgroundColor: '#F7F6F9' },
+  allyProposeBtnOffT: { fontSize: 13, fontWeight: '600', color: '#8F8C95' },
   allyOfChip: { alignSelf: 'flex-start', marginHorizontal: 20, marginTop: 10, backgroundColor: '#F1ECFF', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6 },
   allyOfChipText: { fontSize: 13, fontWeight: '600', color: '#5B21FF' },
   // 목록마다 반복되는 버튼이라 꽉 찬 강조색 대신 테두리로 (화면의 주요 액션처럼 보이지 않게)

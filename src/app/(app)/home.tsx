@@ -123,7 +123,7 @@ export default function HomeScreen() {
   const [freeSessions, setFreeSessions] = useState(0);
   const [partnerNames, setPartnerNames] = useState<Record<string, string>>({});
   // 내 파트너 가입 상태: 승인된 파트너 수 · 신청(대기 포함) 수
-  const [myPartners, setMyPartners] = useState<{ approved: number; requested: number; pendingId?: string; pendingDays?: number; approvedId?: string; waitDays?: number; paused?: boolean }>({ approved: 0, requested: 0 });
+  const [myPartners, setMyPartners] = useState<{ approved: number; requested: number; pendingId?: string; pendingDays?: number; approvedId?: string; waitDays?: number; paused?: boolean; joinedDays?: number; introCount?: number }>({ approved: 0, requested: 0 });
   const [approvedMemberCount, setApprovedMemberCount] = useState(0);
   // 파트너 소개(경력·소개 글·비용)를 한 칸이라도 저장했는지 (null = 아직 모름). 안 썼으면 초대장보다 먼저 쓰게 한다
   const [profileWritten, setProfileWritten] = useState<boolean | null>(null);
@@ -422,6 +422,9 @@ export default function HomeScreen() {
           paused: !!pause.pausedAt,
           // 새 소개를 기다린 날: 마지막 소개(없으면 가장 최근 승인) 뒤로
           waitDays: daysSince([...matches.map((m: any) => m.created_at), ...(reqs || []).filter((r: any) => r.status === 'approved').map((r: any) => r.created_at)].filter(Boolean).sort().pop()),
+          // 기다리는 동안 안내: 처음 파트너에게 승인받은 날부터, 지금까지 받은 소개 수
+          joinedDays: daysSince((reqs || []).filter((r: any) => r.status === 'approved').map((r: any) => r.created_at).filter(Boolean).sort()[0]),
+          introCount: matches.length,
         });
       }
     } catch (error) {
@@ -1585,6 +1588,25 @@ export default function HomeScreen() {
           <>
             <Text style={styles.mHeroT}>{idle.title}</Text>
             <Text style={styles.mHeroSub}>{idle.sub}</Text>
+            {/* 소개를 기다리는 동안: 서비스가 움직이고 있다는 걸 숫자로 */}
+            {myPartners.approved > 0 && (idle.title === '지금은 할 일이 없어요' || idle.title.startsWith('소개를 기다린 지')) && (
+              <View style={styles.waitStats}>
+                <View style={styles.waitStat}>
+                  <Text style={styles.waitStatV}>{(myPartners.joinedDays || 0) + 1}일째</Text>
+                  <Text style={styles.waitStatL}>함께한 지</Text>
+                </View>
+                <View style={styles.waitStatDiv} />
+                <View style={styles.waitStat}>
+                  <Text style={styles.waitStatV}>{myPartners.introCount || 0}번</Text>
+                  <Text style={styles.waitStatL}>지금까지 소개</Text>
+                </View>
+                <View style={styles.waitStatDiv} />
+                <View style={styles.waitStat}>
+                  <Text style={styles.waitStatV}>{myPartners.approved}명</Text>
+                  <Text style={styles.waitStatL}>내 파트너</Text>
+                </View>
+              </View>
+            )}
             {idle.btn && (
               <TouchableOpacity style={[styles.aHeroBtnWide, { marginTop: 16 }]} onPress={idle.go} accessibilityLabel={idle.btn}>
                 <Text style={styles.mHeroBtnT}>{idle.btn}</Text>
@@ -1868,6 +1890,11 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  waitStats: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 12, paddingVertical: 10, marginTop: 14 },
+  waitStat: { flex: 1, alignItems: 'center' },
+  waitStatV: { color: '#fff', fontSize: 16, fontWeight: '800' },
+  waitStatL: { color: 'rgba(255,255,255,0.75)', fontSize: 11, marginTop: 2 },
+  waitStatDiv: { width: 1, height: 24, backgroundColor: 'rgba(255,255,255,0.25)' },
   heroSkip: { position: 'absolute', top: 16, right: 16, width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.16)', zIndex: 1 },
   heroSkipT: { color: '#fff', fontSize: 15, fontWeight: '700' },
   changeLink: { alignSelf: 'center', paddingVertical: 12, paddingHorizontal: 8, marginTop: 4 },
