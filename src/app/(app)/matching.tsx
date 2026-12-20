@@ -1679,11 +1679,11 @@ export default function MatchingScreen() {
         onConfirm={(date) => scheduleMatchId && handleSetSchedule(scheduleMatchId, date)}
       />
 
-      <BottomSheet grow visible={viewMember !== null} onClose={() => setViewMember(null)} title={viewMember?.partner ? `${viewMember.partner} 파트너의 회원` : '회원 프로필'}>
+      <BottomSheet push visible={viewMember !== null} onClose={() => setViewMember(null)} title={viewMember?.partner ? `${viewMember.partner} 파트너의 회원` : '회원 프로필'}>
         {viewMember && <MemberProfileView member={viewMember.member} showBirthDate />}
       </BottomSheet>
 
-      <BottomSheet grow visible={previewMember !== null} onClose={() => setPreviewMember(null)} title="회원 프로필">
+      <BottomSheet push visible={previewMember !== null} onClose={() => setPreviewMember(null)} title="회원 프로필">
         {previewMember && (() => {
           const { member, connectorId } = previewMember;
           const isSelected = selectedForMatch.some((s) => s.id === member.id);

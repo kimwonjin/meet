@@ -18,16 +18,61 @@ import { APP_MAX_WIDTH } from '@/lib/layout';
 import { recentTap } from '@/lib/tapOrigin';
 import { Chevron } from '@/components/Icon';
 
-// 화면 넘김 방식: 이 안의 시트는 아래에서 올라오는 대신 '다음 화면'처럼 오른쪽에서 들어오고,
-// 닫으면 오른쪽으로 나가며 이전 화면이 왼쪽에서 제자리로 돌아온다 (마이 메뉴 등)
-// base: 뒤에 깔린 화면을 살짝 왼쪽으로 밀었다 되돌리는 값 (0 = 제자리, 1 = 밀림)
-type PushCtx = { base: Animated.Value; open: { current: number } };
-const PushContext = createContext<PushCtx | null>(null);
-export function PushSheetProvider({ children }: { children: (baseStyle: any) => React.ReactNode }) {
+// 화면 넘김 방식 (당근·토스처럼): 더 깊이 들어가는 화면은 오른쪽에서 들어오고,
+// 닫으면 오른쪽으로 나가며 뒤 화면이 왼쪽에서 제자리로 돌아온다.
+// - PushBaseProvider: 앱 전체를 감싸 '뒤 화면 살짝 밀기'를 맡는다 (탭 레이아웃에 한 번)
+// - PushAllProvider: 이 안의 시트는 모두 넘김 화면으로 (마이 화면)
+// - <BottomSheet push>: 이 시트만 넘김 화면으로 (회원 프로필·파트너 정보 등)
+type PushBase = { base: Animated.Value; open: { current: number } };
+const PushBaseContext = createContext<PushBase | null>(null);
+const PushAllContext = createContext(false);
+export function PushBaseProvider({ children }: { children: React.ReactNode }) {
   const base = useRef(new Animated.Value(0)).current;
   const open = useRef(0);
-  const baseStyle = { flex: 1, transform: [{ translateX: base.interpolate({ inputRange: [0, 1], outputRange: [0, -70] }) }] };
-  return <PushContext.Provider value={{ base, open }}>{children(baseStyle)}</PushContext.Provider>;
+  const style = { flex: 1, transform: [{ translateX: base.interpolate({ inputRange: [0, 1], outputRange: [0, -70] }) }] };
+  return (
+    <PushBaseContext.Provider value={{ base, open }}>
+      <Animated.View style={style}>{children}</Animated.View>
+    </PushBaseContext.Provider>
+  );
+}
+export function PushAllProvider({ children }: { children: React.ReactNode }) {
+  return <PushAllContext.Provider value>{children}</PushAllContext.Provider>;
+}
+// 시트가 아닌 전체 화면(채팅방 등)도 같은 넘김 움직임을 쓰도록
+export function usePushBase() {
+  const ctx = useContext(PushBaseContext);
+  const counted = useRef(false);
+  return (opening: boolean) => {
+    if (!ctx) return;
+    if (opening && !counted.current) { counted.current = true; ctx.open.current += 1; }
+    if (!opening && counted.current) { counted.current = false; ctx.open.current = Math.max(0, ctx.open.current - 1); }
+    Animated.spring(ctx.base, { toValue: ctx.open.current > 0 ? 1 : 0, useNativeDriver: false, speed: 16, bounciness: 0 }).start();
+  };
+}
+
+// 시트가 아닌 전체 화면(채팅방 등)을 넘김 방식으로 띄운다: 오른쪽에서 들어오고, 닫으면 오른쪽으로 나간다
+export function PushScreen({ visible, onClose, children }: { visible: boolean; onClose: () => void; children: React.ReactNode }) {
+  const p = useRef(new Animated.Value(0)).current;
+  const [mounted, setMounted] = useState(visible);
+  const moveBase = usePushBase();
+  const w = Math.min(Dimensions.get('window').width, APP_MAX_WIDTH);
+  useEffect(() => {
+    moveBase(visible);
+    if (visible) {
+      setMounted(true);
+      Animated.spring(p, { toValue: 1, useNativeDriver: false, speed: 16, bounciness: 0 }).start();
+    } else if (mounted) {
+      Animated.spring(p, { toValue: 0, useNativeDriver: false, speed: 22, bounciness: 0 }).start(({ finished }) => { if (finished) setMounted(false); });
+    }
+  }, [visible]);
+  useEffect(() => () => moveBase(false), []);
+  return (
+    <Modal visible={mounted} transparent animationType="none" onRequestClose={onClose}>
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.12)', opacity: p }]} />
+      <Animated.View style={{ flex: 1, transform: [{ translateX: p.interpolate({ inputRange: [0, 1], outputRange: [w, 0] }) }] }}>{children}</Animated.View>
+    </Modal>
+  );
 }
 
 interface BottomSheetProps {
@@ -39,23 +84,18 @@ interface BottomSheetProps {
   footer?: React.ReactNode;
   // 카드를 눌러 여는 시트: 아래에서 올라오는 대신 누른 그 자리에서 커지며 열린다
   grow?: boolean;
+  // 더 깊이 들어가는 화면: 오른쪽에서 들어오는 전체 화면 (뒤로가기 + 가운데 제목)
+  push?: boolean;
 }
 
 // 화면 하단에서 올라오는 시트. 배경을 누르거나 ✕/뒤로가기로 닫힌다.
 // 되돌릴 수 없는 액션 확인(삭제·탈퇴 등)이 아니면 모달 대신 이 컴포넌트를 쓴다.
-export default function BottomSheet({ visible, onClose, title, children, footer, grow = false }: BottomSheetProps) {
+export default function BottomSheet({ visible, onClose, title, children, footer, grow = false, push: pushProp = false }: BottomSheetProps) {
   const insets = useSafeAreaInsets();
-  const pushCtx = useContext(PushContext);
-  const push = !!pushCtx && !grow;
+  const pushAll = useContext(PushAllContext);
+  const push = (pushProp || pushAll) && !grow;
   const screenW = Math.min(Dimensions.get('window').width, APP_MAX_WIDTH);
-  const countedRef = useRef(false);
-  // 뒤 화면 밀기: 열린 넘김 시트가 하나라도 있으면 밀어 두고, 모두 닫히면 왼쪽에서 제자리로
-  const moveBase = (opening: boolean) => {
-    if (!pushCtx) return;
-    if (opening && !countedRef.current) { countedRef.current = true; pushCtx.open.current += 1; }
-    if (!opening && countedRef.current) { countedRef.current = false; pushCtx.open.current = Math.max(0, pushCtx.open.current - 1); }
-    Animated.spring(pushCtx.base, { toValue: pushCtx.open.current > 0 ? 1 : 0, useNativeDriver: false, speed: 16, bounciness: 0 }).start();
-  };
+  const moveBase = usePushBase();
   useEffect(() => () => { if (push) moveBase(false); }, []);
   // p: 0 = 닫힘, 1 = 열림. 열리는 중에 닫으면 그 자리에서 바로 되돌아간다 (같은 값을 반대로 움직이므로)
   const p = useRef(new Animated.Value(0)).current;

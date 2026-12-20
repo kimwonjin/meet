@@ -1053,7 +1053,7 @@ export default function HomeScreen() {
         <InviteSheet visible={showInvite} onClose={() => setShowInvite(false)} partnerName={user.name} />
         <PartnerReportSheet visible={showReport} onClose={() => setShowReport(false)} />
         {/* 일정 전체: 격자 달력 대신 날짜별 세로 목록 (만남 없는 날은 생략) */}
-        <BottomSheet visible={scheduleOpen} onClose={() => setScheduleOpen(false)} title="일정 · 앞으로 2주">
+        <BottomSheet push visible={scheduleOpen} onClose={() => setScheduleOpen(false)} title="일정 · 앞으로 2주">
           {finishList.length > 0 && (
             <View style={styles.schGroup}>
               <IconText name="warning-outline" style={[styles.schDay, { color: '#E5484D' }]}>완료 처리 필요</IconText>
@@ -1773,7 +1773,7 @@ export default function HomeScreen() {
         </TouchableOpacity>
       </BottomSheet>
 
-      <BottomSheet grow visible={matchSheet !== null} onClose={() => setMatchSheet(null)} title={sheetProfile ? '소개팅 상대' : matchSheet?.title}>
+      <BottomSheet push visible={matchSheet !== null} onClose={() => setMatchSheet(null)} title={sheetProfile ? '소개팅 상대' : matchSheet?.title}>
         {sheetProfile ? (
           <>
             {matchSheet && matchSheet.ids.length > 0 && !(matchSheet.ids.length === 1 && matchSheet.profileOf && sheetItems[0] && !(sheetItems[0].isHopeful1 ? sheetItems[0].hopeful_1_approved : sheetItems[0].hopeful_2_approved)) && (

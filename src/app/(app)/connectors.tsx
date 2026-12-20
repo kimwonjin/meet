@@ -775,7 +775,7 @@ export default function ConnectorsScreen() {
 
         {/* Connector 바텀시트 */}
         {selectedConnector && user?.role === 'connector' && (
-          <BottomSheet grow visible onClose={() => setSelectedConnector(null)} title="회원 프로필">
+          <BottomSheet push visible onClose={() => setSelectedConnector(null)} title="회원 프로필">
                 <View>
                   {selectedConnector && <MemberProfileView member={selectedConnector} showBirthDate verified={tabStatus === 'pending' ? undefined : verifiedIds.has(selectedConnector.id)} />}
                   {(tabStatus === 'approved' || tabStatus === 'ally') && pausedIds.has(selectedConnector.id) && (
@@ -1028,7 +1028,7 @@ export default function ConnectorsScreen() {
       />
 
       <BottomSheet
-        grow={!buyFirst}
+        push={!buyFirst}
         visible={selectedConnector !== null}
         onClose={() => { setSelectedConnector(null); setBuyFirst(false); }}
         title={buyFirst ? '이용권 구매' : '파트너 정보'}

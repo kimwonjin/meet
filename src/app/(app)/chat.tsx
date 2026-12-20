@@ -1,5 +1,6 @@
 import { isAppHidden } from '@/lib/visibility';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { PushScreen } from '@/components/BottomSheet';
 import { Icon, IconText, Chevron } from '@/components/Icon';
 import { Removable, useUndoRemove } from '@/hooks/use-undo-remove';
 import { APP_MAX_WIDTH } from '@/lib/layout';
@@ -179,8 +180,8 @@ export default function ChatScreen() {
   function closeThread() {
     activeThreadRef.current = null;
     setActiveThreadId(null);
-    setActiveOther(null);
-    setMessages([]);
+    // 채팅방이 오른쪽으로 빠져나가는 동안은 내용을 그대로 두었다가 비운다
+    setTimeout(() => { if (activeThreadRef.current === null) { setActiveOther(null); setMessages([]); } }, 350);
     setMessageInput('');
     load();
   }
@@ -361,7 +362,7 @@ export default function ChatScreen() {
         )}
       />
 
-      <Modal visible={activeThreadId !== null} animationType="slide" onRequestClose={closeThread}>
+      <PushScreen visible={activeThreadId !== null} onClose={closeThread}>
         <KeyboardAvoidingView style={styles.threadContainer} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <View style={styles.threadHeader}>
             <TouchableOpacity onPress={closeThread} style={styles.threadBack}>
@@ -550,7 +551,7 @@ export default function ChatScreen() {
           </TouchableOpacity>
         )}
         </KeyboardAvoidingView>
-      </Modal>
+      </PushScreen>
     </View>
   );
 }

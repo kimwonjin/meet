@@ -29,7 +29,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { useConfirm } from '@/contexts/ConfirmContext';
 import { getMyConnectorCredits, chargeWallet, getWalletBalance, CHARGE_OPTIONS } from '@/lib/payments';
 import NotificationBell from '@/components/NotificationBell';
-import BottomSheet, { PushSheetProvider } from '@/components/BottomSheet';
+import BottomSheet, { PushAllProvider } from '@/components/BottomSheet';
 import PhotoEditor from '@/components/PhotoEditor';
 import { Avatar } from '@/components/ProfilePhoto';
 import ReviewList from '@/components/ReviewList';
@@ -1047,8 +1047,7 @@ export default function ProfileScreen() {
 
   return (
     // 마이 메뉴의 시트들은 '다음 화면'처럼 오른쪽에서 들어온다 (닫으면 마이 화면이 왼쪽에서 돌아옴)
-    <PushSheetProvider>{(baseStyle) => (
-    <Animated.View style={baseStyle}>
+    <PushAllProvider>
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <View style={styles.headerBellWrap}>
@@ -2452,8 +2451,7 @@ export default function ProfileScreen() {
         )}
       </BottomSheet>
     </SafeAreaView>
-    </Animated.View>
-    )}</PushSheetProvider>
+    </PushAllProvider>
   );
 }
 

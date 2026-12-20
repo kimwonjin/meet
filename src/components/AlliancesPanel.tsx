@@ -671,7 +671,7 @@ export default function AlliancesPanel({ onIncoming }: { onIncoming?: (n: number
       </BottomSheet>
 
       {/* 회원 풀 통계 바텀시트 */}
-      <BottomSheet grow visible={!!selectedAlly} onClose={() => setSelectedAlly(null)}>
+      <BottomSheet push visible={!!selectedAlly} onClose={() => setSelectedAlly(null)} title={selectedAlly?.business_name || selectedAlly?.name || '파트너 소개'}>
             <View>
               <View style={styles.modalHeader}>
                 <View style={styles.modalAvatar}>

@@ -1,5 +1,6 @@
 import { isAppHidden } from '@/lib/visibility';
 import { useEffect, useState } from 'react';
+import { PushBaseProvider } from '@/components/BottomSheet';
 import { Redirect, Tabs, useGlobalSearchParams, usePathname, useRouter } from 'expo-router';
 import { markOneRead } from '@/lib/notifications';
 import { setLastScreen } from '@/lib/feedback';
@@ -109,7 +110,7 @@ export default function AppLayout() {
 
   if (user.role === 'operator') {
     return (
-      <Tabs screenOptions={TAB_OPTIONS}>
+      <PushBaseProvider><Tabs screenOptions={TAB_OPTIONS}>
         <Tabs.Screen
           name="settlements"
           options={{
@@ -145,13 +146,13 @@ export default function AppLayout() {
         <Tabs.Screen name="connectors" options={{ href: null }} />
         <Tabs.Screen name="matching" options={{ href: null }} />
         <Tabs.Screen name="alliances" options={{ href: null }} />
-      </Tabs>
+      </Tabs></PushBaseProvider>
     );
   }
 
   if (user.role === 'connector') {
     return (
-      <Tabs screenOptions={TAB_OPTIONS}>
+      <PushBaseProvider><Tabs screenOptions={TAB_OPTIONS}>
         <Tabs.Screen
           name="home"
           options={{
@@ -191,12 +192,12 @@ export default function AppLayout() {
         <Tabs.Screen name="alliances" options={{ href: null }} />
         <Tabs.Screen name="settlements" options={{ href: null }} />
         <Tabs.Screen name="dashboard" options={{ href: null }} />
-      </Tabs>
+      </Tabs></PushBaseProvider>
     );
   }
 
   return (
-    <Tabs screenOptions={TAB_OPTIONS}>
+    <PushBaseProvider><Tabs screenOptions={TAB_OPTIONS}>
       <Tabs.Screen
         name="home"
         options={{
@@ -230,6 +231,6 @@ export default function AppLayout() {
       <Tabs.Screen name="matching" options={{ href: null }} />
       <Tabs.Screen name="settlements" options={{ href: null }} />
       <Tabs.Screen name="dashboard" options={{ href: null }} />
-    </Tabs>
+    </Tabs></PushBaseProvider>
   );
 }
