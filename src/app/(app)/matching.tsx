@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import SkeletonScreen from '@/components/Skeleton';
+import { IconText } from '@/components/Icon';
 import { flipProps, useFlip } from '@/hooks/use-flip';
 import { useSlidingIndicator } from '@/hooks/use-sliding-indicator';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
@@ -1159,7 +1160,7 @@ export default function MatchingScreen() {
 
       {includeAllies && allyGroupsShown.map((g) => (
         <View key={g.connector.id}>
-          <Text style={styles.groupTitle}>🤝 동맹 · {g.connector.name}의 회원</Text>
+          <IconText name="people-circle-outline" style={styles.groupTitle}>동맹 · {g.connector.name}의 회원</IconText>
           {g.members.length === 0 ? (
             <Text style={styles.emptyCreateText}>{g.hiddenDup ? '모두 내 회원 목록에 이미 있어요' : '승인된 회원이 없습니다'}</Text>
           ) : (
@@ -1186,7 +1187,7 @@ export default function MatchingScreen() {
           </View>
           <Text style={styles.rejectedState}>{item.closed_reason ? '마무리된 소개' : '회원이 거절했어요'}</Text>
           {!!item.reject_reason && <Text style={styles.rejectReason}>거절 이유: {item.reject_reason}</Text>}
-          {!!item.partner_note && <Text style={styles.partnerNoteLine}>💬 {item.partner_note}</Text>}
+          {!!item.partner_note && <IconText name="chatbubble-outline" style={styles.partnerNoteLine}>{item.partner_note}</IconText>}
         </View>
       );
     }
@@ -1405,7 +1406,7 @@ export default function MatchingScreen() {
                 )}
                 {item.meeting_scheduled_at ? (
                   <View style={styles.scheduleLine}>
-                    <Text style={styles.scheduleConfirmedText}>📅 {formatMeetingDate(item.meeting_scheduled_at)}</Text>
+                    <IconText name="calendar-outline" style={styles.scheduleConfirmedText}>{formatMeetingDate(item.meeting_scheduled_at)}</IconText>
                     {isScheduler && !item.meeting_done_connector_1 && !item.meeting_done_connector_2 && (
                       <TouchableOpacity onPress={() => setScheduleMatchId(item.id)} disabled={processingId !== null}>
                         <Text style={styles.scheduleChangeText}>변경</Text>
@@ -1436,7 +1437,7 @@ export default function MatchingScreen() {
                         disabled={processingId !== null}
                       >
                         <Text style={styles.actionBtnText}>
-                          {processingId === item.id ? '저장 중...' : '📅 만남 날짜 직접 정하기'}
+                          {processingId === item.id ? '저장 중...' : '만남 날짜 직접 정하기'}
                         </Text>
                       </TouchableOpacity>
                     </>
@@ -1499,12 +1500,12 @@ export default function MatchingScreen() {
             )}
 
             {/* 회원이 거절하며 남긴 이유 (파트너만 봄) · 제안할 때 남긴 한마디 */}
-            {!!item.partner_note && <Text style={styles.partnerNoteLine}>💬 {item.partner_note}</Text>}
+            {!!item.partner_note && <IconText name="chatbubble-outline" style={styles.partnerNoteLine}>{item.partner_note}</IconText>}
             {/* 만남 후 회원이 남긴 한 줄 소감: 담당 파트너만 내 회원 것을 본다 */}
             {([[1, item.impression_1], [2, item.impression_2]] as [1 | 2, string | null][])
               .filter(([n, t]) => !!t && (n === 1 ? item.connector_1_id : item.connector_2_id) === user?.id)
               .map(([n, t]) => (
-                <Text key={n} style={styles.impressionLine}>🗒 {(n === 1 ? item.hopeful_1 : item.hopeful_2)?.name || '회원'}님 소감: {t}</Text>
+                <IconText key={n} name="document-text-outline" style={styles.impressionLine}>{(n === 1 ? item.hopeful_1 : item.hopeful_2)?.name || '회원'}님 소감: {t}</IconText>
               ))}
 
             {!noShowReporter(item) && item.meeting_status === 'completed' && (item.settlement_completed || (item.after_care_hopeful_1 && item.after_care_hopeful_2)) && (
@@ -1522,14 +1523,14 @@ export default function MatchingScreen() {
                       {/* 두 회원 모두 다시 만나고 싶어하면 커플 성사로 표시 (SQL 전이면 칸이 없어 숨김) */}
                       {o.mutual && 'couple_at' in item && (item.couple_at ? (
                         <View style={styles.coupleRow}>
-                          <Text style={styles.coupleDone}>💞 커플 성사 · {new Date(item.couple_at).toLocaleDateString('ko-KR')}</Text>
+                          <IconText name="heart-outline" style={styles.coupleDone}>커플 성사 · {new Date(item.couple_at).toLocaleDateString('ko-KR')}</IconText>
                           <TouchableOpacity onPress={() => toggleCouple(item, false)} disabled={processingId !== null} accessibilityLabel="커플 성사 표시 취소" hitSlop={8}>
                             <Text style={styles.coupleUndo}>표시 취소</Text>
                           </TouchableOpacity>
                         </View>
                       ) : (
                         <TouchableOpacity style={[styles.coupleBtn, processingId === item.id && styles.buttonDisabled]} onPress={() => toggleCouple(item, true)} disabled={processingId !== null} accessibilityLabel="커플 성사로 표시">
-                          {processingId === item.id ? <ActivityIndicator color="#5B21FF" /> : <Text style={styles.coupleBtnT}>💞 커플 성사로 표시</Text>}
+                          {processingId === item.id ? <ActivityIndicator color="#5B21FF" /> : <IconText name="heart-outline" style={styles.coupleBtnT}>커플 성사로 표시</IconText>}
                         </TouchableOpacity>
                       ))}
                     </>

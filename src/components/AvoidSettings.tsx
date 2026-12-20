@@ -3,7 +3,7 @@
 // - 피할 사람 전화번호 등록 (안드로이드 크롬은 연락처에서 고르기 지원)
 // 상대는 내가 피하기에 넣었는지 알 수 없다
 import React, { useCallback, useState } from 'react';
-import { MenuIcon } from '@/components/Icon';
+import { MenuIcon, IconText } from '@/components/Icon';
 import { Removable, useUndoRemove } from '@/hooks/use-undo-remove';
 import { ActivityIndicator, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -123,7 +123,7 @@ export function AvoidMenuRow({ styles: m }: { styles: { menuItem: any; menuIcon:
           </View>
           {canPickContacts() && (
             <TouchableOpacity style={s.pick} onPress={onPick} accessibilityLabel="연락처에서 고르기">
-              <Text style={s.pickT}>📇 연락처에서 고르기</Text>
+              <IconText name="person-add-outline" style={s.pickT}>연락처에서 고르기</IconText>
             </TouchableOpacity>
           )}
           {state.contacts.length > 0 && (

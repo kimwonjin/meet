@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { IconText } from '@/components/Icon';
 import { useToast } from '@/contexts/ToastContext';
 import { approveJoin, findPendingJoin } from '@/lib/join';
 
@@ -54,7 +55,7 @@ export default function JoinChatBanner({
   return (
     <View style={styles.box} accessibilityLabel="받은 가입 신청">
       <View style={{ flex: 1 }}>
-        <Text style={styles.title}>🙋 {memberName}님이 가입을 신청했어요</Text>
+        <IconText name="hand-right-outline" style={styles.title}>{memberName}님이 가입을 신청했어요</IconText>
         <Text style={styles.body}>대화해 보고 괜찮으면 바로 승인하세요. 거절은 회원 탭 › 대기중에서 해요</Text>
       </View>
       <TouchableOpacity style={[styles.btn, busy && { opacity: 0.6 }]} onPress={approve} disabled={busy} accessibilityLabel="가입 승인">

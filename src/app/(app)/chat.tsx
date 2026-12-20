@@ -1,6 +1,6 @@
 import { isAppHidden } from '@/lib/visibility';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Icon } from '@/components/Icon';
+import { Icon, IconText } from '@/components/Icon';
 import { Removable, useUndoRemove } from '@/hooks/use-undo-remove';
 import { APP_MAX_WIDTH } from '@/lib/layout';
 import SkeletonScreen from '@/components/Skeleton';
@@ -293,7 +293,7 @@ export default function ChatScreen() {
               onPress={() => openThreadWith(operator!.id, operator!.name)}
             >
               <View style={styles.avatar}>
-                <Text style={styles.avatarText}>🛎️</Text>
+                <Icon name="headset-outline" size={22} color="#5B21FF" />
               </View>
               <View style={styles.threadInfo}>
                 <View style={styles.threadTopRow}>
@@ -339,12 +339,12 @@ export default function ChatScreen() {
                 )}
                 {item.allianceRequest && (
                   <View style={styles.allyBadge} accessibilityLabel="동맹 요청 받음">
-                    <Text style={styles.allyBadgeText}>🤝 동맹 요청</Text>
+                    <IconText name="people-circle-outline" style={styles.allyBadgeText}>동맹 요청</IconText>
                   </View>
                 )}
                 {item.joinRequest && (
                   <View style={styles.allyBadge} accessibilityLabel="가입 신청 받음">
-                    <Text style={styles.allyBadgeText}>🙋 가입 신청</Text>
+                    <IconText name="hand-right-outline" style={styles.allyBadgeText}>가입 신청</IconText>
                   </View>
                 )}
               </View>
@@ -421,7 +421,7 @@ export default function ChatScreen() {
           {/* 운영자 대화방 상단 고정 안내: 무엇이든 편하게 말할 수 있는 창구임을 알린다 */}
           {activeOther && operator?.id === activeOther.id && user?.role !== 'operator' && (
             <View style={styles.operatorNotice} accessibilityLabel="운영자 대화 안내">
-              <Text style={styles.operatorNoticeTitle}>📌 운영자에게 자유롭게 말해 주세요</Text>
+              <IconText name="pin-outline" style={styles.operatorNoticeTitle}>운영자에게 자유롭게 말해 주세요</IconText>
               <Text style={styles.operatorNoticeBody}>개선 아이디어, 협업 제안, 불편하거나 문제라고 느낀 점 무엇이든 좋아요. 확인하고 답변 드릴게요.</Text>
             </View>
           )}
@@ -520,7 +520,7 @@ export default function ChatScreen() {
                 <Text style={[styles.phraseBtnT, phrasesOpen && { color: '#5B21FF' }]}>{isPartner && phraseKind === 'normal' ? '문구' : '답장'}</Text>
               </TouchableOpacity>
             <TouchableOpacity style={styles.photoBtn} onPress={handleSendImage} disabled={sending} accessibilityLabel="사진 보내기">
-              <Text style={styles.photoBtnT}>📷</Text>
+              <Icon name="camera-outline" size={22} color="#65626B" />
             </TouchableOpacity>
             <TextInput
               style={styles.messageInput}

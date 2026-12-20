@@ -1,6 +1,7 @@
 // 파트너가 내 회원 프로필에서 쓰는 '직접 만나 확인' 표시와 나만 보는 메모
 // 메모는 입력을 멈추면 1초 뒤 자동 저장, 시트를 닫을 때도 저장한다
 import React, { useEffect, useRef, useState } from 'react';
+import { IconText } from '@/components/Icon';
 import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useToast } from '@/contexts/ToastContext';
 import { getMemberNote, MemberNote, saveMemberNote, setIdentityChecked } from '@/lib/memberNotes';
@@ -75,7 +76,7 @@ export default function PartnerMemberNote({ connectorId, memberId, onCheckedChan
       {info.available && (
         <View style={{ marginTop: 14 }}>
           <View style={s.noteHead}>
-            <Text style={s.noteTitle}>📝 메모 <Text style={s.noteOnly}>나만 보여요</Text></Text>
+            <IconText name="create-outline" style={s.noteTitle}>메모 <Text style={s.noteOnly}>나만 보여요</Text></IconText>
             <Text style={s.saveState}>{saveState === 'saving' ? '저장 중…' : saveState === 'saved' ? '✓ 저장됨' : saveState === 'error' ? '저장 실패 · 다시 입력해 주세요' : ''}</Text>
           </View>
           <TextInput

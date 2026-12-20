@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Platform, Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { IconText } from '@/components/Icon';
 import * as Clipboard from 'expo-clipboard';
 import BottomSheet from './BottomSheet';
 import { useAuth } from '@/contexts/AuthContext';
@@ -69,7 +70,7 @@ export default function InviteSheet({ visible, onClose, partnerName }: { visible
       </View>
 
       <TouchableOpacity style={[styles.primary, busy && styles.disabled]} onPress={share} disabled={busy} accessibilityLabel="초대장 공유하기">
-        {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>💌 초대장 보내기</Text>}
+        {busy ? <ActivityIndicator color="#fff" /> : <IconText name="mail-outline" style={styles.primaryText}>초대장 보내기</IconText>}
       </TouchableOpacity>
       <TouchableOpacity style={styles.secondary} onPress={() => copy(url, '초대 링크를 복사했어요')}>
         <Text style={styles.secondaryText}>링크만 복사하기</Text>

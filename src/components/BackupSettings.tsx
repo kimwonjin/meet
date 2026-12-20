@@ -1,6 +1,6 @@
 // 운영자 '전체 백업 내려받기' (설정 메뉴 줄 + 시트) · 현황 탭의 백업 알림 줄
 import React, { useCallback, useState } from 'react';
-import { MenuIcon } from '@/components/Icon';
+import { MenuIcon, IconText } from '@/components/Icon';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import BottomSheet from './BottomSheet';
@@ -49,7 +49,7 @@ export function BackupSheet({ visible, onClose, onDone }: { visible: boolean; on
       <View style={{ gap: 14, paddingBottom: 8 }}>
         <Text style={s.lead}>회원·파트너·매칭·결제·정산·채팅 등 {BACKUP_TABLES.length}개 표를 파일 하나로 받아요. 무료 요금제는 자동 백업이 없으니 한 달에 한 번은 받아 두세요</Text>
         <View style={s.warn}>
-          <Text style={s.warnT}>🔒 전화번호 등 개인정보가 들어 있어요. 컴퓨터의 안전한 곳에만 보관하고, 메신저·메일로 보내지 마세요</Text>
+          <IconText name="lock-closed-outline" style={s.warnT}>전화번호 등 개인정보가 들어 있어요. 컴퓨터의 안전한 곳에만 보관하고, 메신저·메일로 보내지 마세요</IconText>
         </View>
         <Text style={s.last}>마지막 백업: {lastLabel(last)}</Text>
         <TouchableOpacity style={[s.btn, busy && { opacity: 0.8 }]} onPress={run} disabled={busy} accessibilityLabel="백업 파일 받기">
@@ -106,7 +106,7 @@ export function BackupReminder({ style }: { style?: any }) {
     <>
       {due && (
         <TouchableOpacity style={[s.remind, style]} onPress={() => setOpen(true)} accessibilityLabel="백업하기">
-          <Text style={s.remindT}>💾 {d === null ? '아직 백업을 받지 않았어요' : `백업한 지 ${d}일이 지났어요`}</Text>
+          <IconText name="cloud-download-outline" style={s.remindT}>{d === null ? '아직 백업을 받지 않았어요' : `백업한 지 ${d}일이 지났어요`}</IconText>
           <Text style={s.remindBtn}>백업하기 ›</Text>
         </TouchableOpacity>
       )}

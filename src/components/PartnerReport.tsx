@@ -8,6 +8,7 @@
 // - 만남까지 간 비율: 그 달 제안 중 결과가 나온 제안에서 만남까지 간 비율
 // - 거절 이유: 그 달 제안 중 회원이 거절하며 고른 이유별 건수 · 소감: 그 달 만남에서 내 회원이 남긴 한 줄 (SQL 전이면 숨김)
 import React, { useEffect, useMemo, useState } from 'react';
+import { IconText } from '@/components/Icon';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import BottomSheet from './BottomSheet';
 import { supabase } from '@/lib/supabase';
@@ -195,7 +196,7 @@ export default function PartnerReportSheet({ visible, onClose }: { visible: bool
             </View>
           )}
           <TouchableOpacity style={s.stmtBtn} onPress={downloadStatement} disabled={stmtBusy} accessibilityLabel="정산 내역서 내려받기">
-            {stmtBusy ? <ActivityIndicator color="#5B21FF" /> : <Text style={s.stmtBtnT}>📄 {ym.m}월 정산 내역서 내려받기</Text>}
+            {stmtBusy ? <ActivityIndicator color="#5B21FF" /> : <IconText name="document-outline" style={s.stmtBtnT}>{ym.m}월 정산 내역서 내려받기</IconText>}
           </TouchableOpacity>
           <Text style={s.note}>정산금은 그 달에 생긴 금액이에요. 출금은 마이 › 계좌 정보에서 신청할 수 있어요. 내역서에는 그 달 생긴 수수료와 그 달 지급된 금액(원천징수 포함)이 들어가요</Text>
         </View>

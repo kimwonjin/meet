@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { isPartnerIntroWritten } from '@/lib/partnerIntroState';
+import { IconText } from '@/components/Icon';
 import CountUp from '@/components/CountUp';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import SkeletonScreen from '@/components/Skeleton';
@@ -864,11 +865,11 @@ export default function HomeScreen() {
               </Text>
               {approvedMemberCount < 2 && profileWritten === false ? (
                 <TouchableOpacity style={styles.aHeroBtnWide} onPress={() => router.push({ pathname: '/profile', params: { open: 'career' } })} accessibilityLabel="파트너 소개 쓰기">
-                  <Text style={styles.aHeroBtnT}>✍️ 파트너 소개 쓰기</Text>
+                  <IconText name="create-outline" style={styles.aHeroBtnT}>파트너 소개 쓰기</IconText>
                 </TouchableOpacity>
               ) : approvedMemberCount < 2 ? (
                 <TouchableOpacity style={styles.aHeroBtnWide} onPress={() => setShowInvite(true)}>
-                  <Text style={styles.aHeroBtnT}>💌 초대장 보내기</Text>
+                  <IconText name="mail-outline" style={styles.aHeroBtnT}>초대장 보내기</IconText>
                 </TouchableOpacity>
               ) : (
                 <TouchableOpacity style={styles.aHeroBtnWide} onPress={() => router.push({ pathname: '/matching', params: { view: 'active' } })}>
@@ -1021,7 +1022,7 @@ export default function HomeScreen() {
         <BottomSheet visible={scheduleOpen} onClose={() => setScheduleOpen(false)} title="일정 · 앞으로 2주">
           {finishList.length > 0 && (
             <View style={styles.schGroup}>
-              <Text style={[styles.schDay, { color: '#E5484D' }]}>⚠️ 완료 처리 필요</Text>
+              <IconText name="warning-outline" style={[styles.schDay, { color: '#E5484D' }]}>완료 처리 필요</IconText>
               {finishList.map((m) => (
                 <TouchableOpacity key={m.id} style={styles.schRow} onPress={() => { setScheduleOpen(false); focusMatch(m.id)(); }} accessibilityLabel={`${pair(m)} 완료 처리`}>
                   <Text style={styles.schTime}>{m.meeting_scheduled_at ? `${new Date(m.meeting_scheduled_at).getMonth() + 1}/${new Date(m.meeting_scheduled_at).getDate()}` : ''}</Text>
@@ -1144,10 +1145,10 @@ export default function HomeScreen() {
                 : item.settlement_completed
                   ? '✓ 소개팅 완료'
                   : item.meeting_status === 'completed'
-                    ? '💬 소개팅 어떠셨나요?'
+                    ? '소개팅 어떠셨나요?'
                     : item.meeting_scheduled_at
-                      ? '📅 소개팅 예정'
-                      : '🤝 매칭 제안'}
+                      ? '소개팅 예정'
+                      : '매칭 제안'}
             </Text>
             <Text style={styles.requestDate}>
               {new Date(item.created_at).toLocaleDateString('ko-KR')}
@@ -1169,7 +1170,7 @@ export default function HomeScreen() {
           {/* 파트너가 제안하며 남긴 한마디 */}
           {!!item.partner_note && (
             <View style={styles.noteBox}>
-              <Text style={styles.noteLabel}>💬 파트너 한마디</Text>
+              <IconText name="chatbubble-outline" style={styles.noteLabel}>파트너 한마디</IconText>
               <Text style={styles.noteText}>{item.partner_note}</Text>
             </View>
           )}
@@ -1305,7 +1306,7 @@ export default function HomeScreen() {
             item.meeting_scheduled_at ? (
               // 연락처는 화면에 보여주지 않고 담당 파트너와의 채팅으로만 전달된다
               <View style={styles.meetingBox}>
-                <Text style={styles.meetingDate}>📅 {formatMeetingDate(item.meeting_scheduled_at)}</Text>
+                <IconText name="calendar-outline" style={styles.meetingDate}>{formatMeetingDate(item.meeting_scheduled_at)}</IconText>
                 <Text style={styles.meetingHint}>상대 연락처를 채팅으로 보내드렸어요. 시간과 장소는 서로 연락해 정해주세요.</Text>
                 {(() => {
                   const place = meetPlaceLine(user as any, item.partner || {});
@@ -1313,7 +1314,7 @@ export default function HomeScreen() {
                 })()}
                 {/* 안전 수칙은 접어 두고 필요할 때 펼친다 */}
                 <TouchableOpacity onPress={() => setShowSafetyTips(!showSafetyTips)} accessibilityLabel={showSafetyTips ? '안전하게 만나는 법 접기' : '안전하게 만나는 법 보기'} style={styles.tipsToggle}>
-                  <Text style={styles.tipsToggleText}>🛡️ 안전하게 만나는 법 {showSafetyTips ? '▴' : '▾'}</Text>
+                  <IconText name="shield-checkmark-outline" style={styles.tipsToggleText}>안전하게 만나는 법 {showSafetyTips ? '▴' : '▾'}</IconText>
                 </TouchableOpacity>
                 {showSafetyTips && (
                   <View style={styles.tipsBox}>
@@ -1331,7 +1332,7 @@ export default function HomeScreen() {
             ) : (
               <View style={styles.waitingMessage}>
                 <Text style={styles.waitingText}>
-                  🎯 파트너가 소개팅 날짜를 정하는 중입니다
+                  파트너가 소개팅 날짜를 정하는 중입니다
                 </Text>
               </View>
             )
@@ -1430,7 +1431,7 @@ export default function HomeScreen() {
                       ? '노쇼 신고가 접수되어 매칭이 종료되었어요. 이용권은 차감되지 않았어요.'
                       : '매칭이 종료되었어요. 이용권은 차감되지 않았어요.'
                     : item.after_care_hopeful_1 === '신청' && item.after_care_hopeful_2 === '신청'
-                      ? '💞 상대도 다시 만나고 싶어해요! 채팅에서 받은 연락처로 다시 연락해보세요.'
+                      ? '상대도 다시 만나고 싶어해요! 채팅에서 받은 연락처로 다시 연락해보세요.'
                       : '이번 만남은 여기서 마무리되었어요. 좋은 인연을 계속 응원할게요.'
                   : (item.isHopeful1 ? item.after_care_hopeful_1 : item.after_care_hopeful_2) === '노쇼신고'
                     ? '신고를 접수했어요. 파트너가 확인한 뒤 알려드릴게요.'
@@ -1468,7 +1469,7 @@ export default function HomeScreen() {
               </View>
             ) : (
               <TouchableOpacity style={styles.impRow} onPress={() => setEditImpression({ id: item.id, text: item.my_impression || '' })} accessibilityLabel={item.my_impression ? '소감 고치기' : '소감 남기기'}>
-                <Text style={styles.impText} numberOfLines={2}>{item.my_impression ? `🗒 파트너에게 남긴 소감: ${item.my_impression}` : '🗒 파트너에게 한 줄 소감 남기기 (선택)'}</Text>
+                <Text style={styles.impText} numberOfLines={2}>{item.my_impression ? `파트너에게 남긴 소감: ${item.my_impression}` : '파트너에게 한 줄 소감 남기기 (선택)'}</Text>
                 <Text style={styles.impAct}>{item.my_impression ? '고치기' : '남기기'}</Text>
               </TouchableOpacity>
             )
@@ -1566,7 +1567,7 @@ export default function HomeScreen() {
       {/* 파트너 심사 중: 승인되면 바로 시작할 수 있게 미리 준비할 것 */}
       {partnerApp === 'pending' && (
         <View style={styles.prepBox} accessibilityLabel="파트너 승인 전 준비할 것">
-          {!!firstTask && <Text style={styles.prepHead}>⏳ 파트너 심사 중이에요</Text>}
+          {!!firstTask && <IconText name="hourglass-outline" style={styles.prepHead}>파트너 심사 중이에요</IconText>}
           <Text style={styles.prepTitle}>승인 전에 준비해 두세요</Text>
           {PARTNER_PREP.map(([t, d], i) => (
             <View key={t} style={styles.prepRow}>
@@ -1750,7 +1751,7 @@ export default function HomeScreen() {
             {/* 파트너가 제안하며 남긴 한마디: 답하기 전에 보이게 프로필 바로 아래에 */}
             {!!sheetProfile.partner_note && (
               <View style={styles.noteBox}>
-                <Text style={styles.noteLabel}>💬 파트너 한마디</Text>
+                <IconText name="chatbubble-outline" style={styles.noteLabel}>파트너 한마디</IconText>
                 <Text style={styles.noteText}>{sheetProfile.partner_note}</Text>
               </View>
             )}

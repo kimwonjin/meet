@@ -1,6 +1,6 @@
 // 파트너 회원 탭 '여러 회원에게 보내기' 줄 + 시트: 받을 회원 고르기 → 글 쓰기(자주 쓰는 문구 불러오기) → 보내기
 import React, { useEffect, useMemo, useState } from 'react';
-import { SearchInput } from '@/components/Icon';
+import { SearchInput, IconText } from '@/components/Icon';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import BottomSheet from './BottomSheet';
 import { useAuth } from '@/contexts/AuthContext';
@@ -16,7 +16,7 @@ export function BulkMessageRow({ members, style }: { members: Member[]; style?: 
   return (
     <>
       <TouchableOpacity style={[s.row, style]} onPress={() => setOpen(true)} accessibilityLabel="여러 회원에게 보내기">
-        <Text style={s.rowT}>✉️ 여러 회원에게 보내기</Text>
+        <IconText name="mail-outline" style={s.rowT}>여러 회원에게 보내기</IconText>
         <Text style={s.rowSub}>연휴·안내 메시지 ›</Text>
       </TouchableOpacity>
       <BulkMessageSheet visible={open} onClose={() => setOpen(false)} members={members} />

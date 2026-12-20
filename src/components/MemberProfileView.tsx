@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Icon } from '@/components/Icon';
+import { Icon, IconText, IconName } from '@/components/Icon';
 import { fetchMeetIntent } from '@/lib/meetIntent';
 import ProtectedPhoto from './ProtectedPhoto';
 import { shownPhotos } from '@/lib/photos';
@@ -113,14 +113,14 @@ export default function MemberProfileView({ member, showBirthDate = false, verif
   const summary = [genderLabel, member.age && `${member.age}세`, placeLabel(member.location, district)].filter(Boolean).join(' · ');
 
   const facts: [string, string, string | null | undefined][] = [
-    ['📏', '키', member.height ? `${member.height}cm` : null],
-    ['🎓', '학력', member.education],
-    ...(company ? ([['🏢', '회사', company]] as [string, string, string][]) : []),
-    ...(intent ? ([['💞', '원하는 만남', intent]] as [string, string, string][]) : []),
-    ...(jobCat ? ([['💼', '직업 분류', jobCat]] as [string, string, string][]) : []),
-    ...(conds.length ? ([['⭐', '본인 선택 조건', conds.join(', ')]] as [string, string, string][]) : []),
-    ...(showBirthDate ? ([['🎂', '생년월일', member.birth_date]] as [string, string, string | undefined][]) : []),
-    ['🧍', '체형', member.body_type],
+    ['resize-outline', '키', member.height ? `${member.height}cm` : null],
+    ['school-outline', '학력', member.education],
+    ...(company ? ([['business-outline', '회사', company]] as [string, string, string][]) : []),
+    ...(intent ? ([['heart-outline', '원하는 만남', intent]] as [string, string, string][]) : []),
+    ...(jobCat ? ([['briefcase-outline', '직업 분류', jobCat]] as [string, string, string][]) : []),
+    ...(conds.length ? ([['star-outline', '본인 선택 조건', conds.join(', ')]] as [string, string, string][]) : []),
+    ...(showBirthDate ? ([['calendar-outline', '생년월일', member.birth_date]] as [string, string, string | undefined][]) : []),
+    ['body-outline', '체형', member.body_type],
   ];
   const shownFacts = facts.filter(([, , v]) => !!v);
   const habits: [string, string | undefined][] = [
@@ -170,7 +170,7 @@ export default function MemberProfileView({ member, showBirthDate = false, verif
         <View style={styles.grid}>
           {shownFacts.map(([icon, label, value]) => (
             <View key={label} style={styles.tile}>
-              <Text style={styles.tileLabel}>{icon} {label}</Text>
+              <IconText name={icon as IconName} style={styles.tileLabel}>{label}</IconText>
               <Text style={styles.tileValue} numberOfLines={2}>{value}</Text>
             </View>
           ))}

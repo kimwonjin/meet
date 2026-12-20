@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import BottomSheet from '@/components/BottomSheet';
+import { IconText } from '@/components/Icon';
 import SkeletonScreen from '@/components/Skeleton';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { View, Text, StyleSheet, ActivityIndicator, FlatList, TouchableOpacity, TextInput } from 'react-native';
@@ -465,7 +466,7 @@ export default function SettlementsScreen() {
   // 파트너가 준 무료 이용권 현황 (정산 내역이 없어도 보여준다)
   const freeGiftBox = freeGifts.length > 0 ? (
     <View style={styles.freeBox}>
-                  <Text style={styles.freeTitle}>🎁 파트너가 준 무료 이용권</Text>
+                  <IconText name="gift-outline" style={styles.freeTitle}>파트너가 준 무료 이용권</IconText>
                   {freeGifts.map((g) => (
                     <View key={g.id} style={styles.row}>
                       <Text style={styles.rowLabel}>{g.name}</Text>
@@ -528,7 +529,7 @@ export default function SettlementsScreen() {
             ListHeaderComponent={
               <View>
               <TouchableOpacity style={styles.exportBtn} onPress={() => setExportOpen(true)} accessibilityLabel="엑셀로 내려받기">
-                <Text style={styles.exportBtnT}>📥 엑셀로 내려받기</Text>
+                <IconText name="download-outline" style={styles.exportBtnT}>엑셀로 내려받기</IconText>
                 <Text style={styles.exportBtnS}>월별 정산·출금 내역 ›</Text>
               </TouchableOpacity>
               <View style={styles.summaryRow}>
@@ -547,7 +548,7 @@ export default function SettlementsScreen() {
             renderItem={({ item }) => (
               <View style={styles.card}>
                 <View style={styles.cardHeader}>
-                  <Text style={styles.cardTitle}>{item.connector_name} ← {item.hopeful_name}{Number(item.amount_per_session) === 0 ? '  🎁 무료 이용권' : ''}</Text>
+                  <Text style={styles.cardTitle}>{item.connector_name} ← {item.hopeful_name}{Number(item.amount_per_session) === 0 ? '  · 무료 이용권' : ''}</Text>
                   <Text style={styles.cardDate}>{new Date(item.created_at).toLocaleDateString('ko-KR')}</Text>
                 </View>
 
@@ -607,7 +608,7 @@ export default function SettlementsScreen() {
                               <Text style={styles.reviewLabel}>{k === 'career' ? '경력' : '파트너 소개'}</Text>
                               <Text style={styles.reviewOld} numberOfLines={3}>지금: {now || '(비어 있음)'}</Text>
                               <Text style={styles.reviewNew}>바뀔 글: {next || '(비움)'}</Text>
-                              {!!findContact(next) && <Text style={styles.reviewWarn}>⚠️ {CONTACT_HIT_LABEL[findContact(next)!]}가 들어 있어요. 반려해 주세요</Text>}
+                              {!!findContact(next) && <IconText name="warning-outline" style={styles.reviewWarn}>{CONTACT_HIT_LABEL[findContact(next)!]}가 들어 있어요. 반려해 주세요</IconText>}
                             </View>
                           );
                         })}
@@ -841,7 +842,7 @@ export default function SettlementsScreen() {
                 </View>
                 {dl && (
                   <Text style={[styles.reportDeadline, dl.level !== 'ok' && styles.reportDeadlineOn]} accessibilityLabel={`처리 기한 ${dl.label}`}>
-                    {dl.level === 'over' ? '⚠️ ' : dl.level === 'soon' ? '⏰ ' : ''}처리 기한 {dl.label}
+                    {dl.level === 'over' ? '기한 지남 · ' : dl.level === 'soon' ? '곧 마감 · ' : ''}처리 기한 {dl.label}
                   </Text>
                 )}
                 <View style={styles.row}>
@@ -863,7 +864,7 @@ export default function SettlementsScreen() {
                 <View style={styles.suspendRow}>
                   {item.target_suspended ? (
                     <>
-                      <Text style={styles.suspendedText}>⛔ 이용 정지 중</Text>
+                      <IconText name="ban-outline" style={styles.suspendedText}>이용 정지 중</IconText>
                       <TouchableOpacity onPress={() => handleUnsuspend(item.target_id)} disabled={processingId !== null}>
                         <Text style={styles.unsuspendText}>{processingId === item.target_id ? '처리 중...' : '정지 해제'}</Text>
                       </TouchableOpacity>

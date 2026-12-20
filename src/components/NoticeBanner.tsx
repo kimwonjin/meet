@@ -1,5 +1,6 @@
 // 홈 위쪽 운영자 공지 한 줄: 2주 안에 받은 안 읽은 공지 중 가장 최근 것. 누르면 펼치고 '확인'하면 읽음 처리
 import React, { useCallback, useState } from 'react';
+import { IconText } from '@/components/Icon';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { supabase } from '@/lib/supabase';
@@ -36,7 +37,7 @@ export default function NoticeBanner() {
   return (
     <View style={s.box}>
       <TouchableOpacity onPress={() => setOpen(!open)} accessibilityLabel={open ? '공지 접기' : '공지 펼치기'}>
-        <Text style={s.title} numberOfLines={open ? undefined : 1}>📢 {title}</Text>
+        <IconText name="megaphone-outline" style={s.title} numberOfLines={open ? undefined : 1}>{title}</IconText>
         {!!notice.body && <Text style={s.body} numberOfLines={open ? undefined : 1}>{notice.body}</Text>}
       </TouchableOpacity>
       <View style={s.foot}>

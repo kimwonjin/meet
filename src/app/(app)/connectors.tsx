@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import SkeletonScreen from '@/components/Skeleton';
-import { IconText, SearchInput } from '@/components/Icon';
+import { IconText, SearchInput, Icon } from '@/components/Icon';
 import { flipProps, useFlip } from '@/hooks/use-flip';
 import { useSlidingIndicator } from '@/hooks/use-sliding-indicator';
 import { feeText, isFreeFee } from '@/lib/fee';
@@ -779,7 +779,7 @@ export default function ConnectorsScreen() {
                 <View>
                   {selectedConnector && <MemberProfileView member={selectedConnector} showBirthDate verified={tabStatus === 'pending' ? undefined : verifiedIds.has(selectedConnector.id)} />}
                   {(tabStatus === 'approved' || tabStatus === 'ally') && pausedIds.has(selectedConnector.id) && (
-                    <Text style={styles.pausedNote}>⏸ 회원이 소개를 잠시 쉬고 있어요. 다시 시작하면 매칭을 제안할 수 있어요</Text>
+                    <IconText name="pause-circle-outline" style={styles.pausedNote}>회원이 소개를 잠시 쉬고 있어요. 다시 시작하면 매칭을 제안할 수 있어요</IconText>
                   )}
                   {(tabStatus === 'approved' || (tabStatus === 'ally' && !!selectedConnector?.ally_connector_id)) && !pausedIds.has(selectedConnector.id) && (
                     <TouchableOpacity
@@ -819,10 +819,10 @@ export default function ConnectorsScreen() {
                   )}
                   {tabStatus === 'approved' && freeGiven && (
                     freeGiven.given.has(selectedConnector.id) ? (
-                      <Text style={styles.freeGiven}>🎁 무료 이용권 {freeGiven.given.get(selectedConnector.id)}회를 선물했어요</Text>
+                      <IconText name="gift-outline" style={styles.freeGiven}>무료 이용권 {freeGiven.given.get(selectedConnector.id)}회를 선물했어요</IconText>
                     ) : (
                       <View style={styles.freeBox}>
-                        <Text style={styles.freeTitle}>🎁 무료 이용권 선물</Text>
+                        <IconText name="gift-outline" style={styles.freeTitle}>무료 이용권 선물</IconText>
                         {freeGiven.canChooseCount && (
                           <View style={styles.freeChips}>
                             {FREE_COUNT_OPTIONS.map((n) => (
@@ -995,7 +995,7 @@ export default function ConnectorsScreen() {
           >
             <View style={styles.connTop}>
               <View style={styles.avatar}>
-                <Text style={styles.avatarText}>💼</Text>
+                <Icon name="briefcase-outline" size={22} color="#5B21FF" />
               </View>
               <View style={styles.connInfo}>
                 <View style={styles.nameRow}>
@@ -1134,7 +1134,7 @@ export default function ConnectorsScreen() {
                       {!!coupleCount && (
                         <View style={styles.infoRow}>
                           <Text style={styles.infoLabel}>커플 성사</Text>
-                          <Text style={[styles.infoValue, { color: '#5B21FF' }]}>💞 {coupleCount}쌍</Text>
+                          <IconText name="heart-outline" style={[styles.infoValue, { color: '#5B21FF' }]}>{coupleCount}쌍</IconText>
                         </View>
                       )}
                     </View>

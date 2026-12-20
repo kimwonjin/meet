@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { IconText } from '@/components/Icon';
 import { useToast } from '@/contexts/ToastContext';
 import { acceptAlliance, countAllyMembers, findIncomingRequest, ALLIANCE_DONE_NOTICE } from '@/lib/alliance';
 import { sendMessage } from '@/lib/chat';
@@ -66,7 +67,7 @@ export default function AllianceChatBanner({
   return (
     <View style={styles.box} accessibilityLabel="받은 동맹 요청">
       <View style={{ flex: 1 }}>
-        <Text style={styles.title}>🤝 {otherName}님이 동맹을 요청했어요</Text>
+        <IconText name="people-circle-outline" style={styles.title}>{otherName}님이 동맹을 요청했어요</IconText>
         <Text style={styles.body}>대화해 보고 괜찮으면 바로 수락하세요</Text>
       </View>
       <TouchableOpacity style={[styles.btn, busy && { opacity: 0.6 }]} onPress={accept} disabled={busy} accessibilityLabel="동맹 수락">

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { BackupMenuRow } from '@/components/BackupSettings';
-import { MenuIcon } from '@/components/Icon';
+import { MenuIcon, IconText, Icon, IconName } from '@/components/Icon';
 import { MEET_INTENTS, fetchMeetIntent, saveMeetIntent } from '@/lib/meetIntent';
 import { feeText, isFreeFee } from '@/lib/fee';
 import { PushMenuRow } from '@/components/PushSettings';
@@ -1107,7 +1107,7 @@ export default function ProfileScreen() {
 
           </View></View>
           <TouchableOpacity style={styles.logoutMenuItem} onPress={handleLogout}>
-            <Text style={styles.logoutIcon}>🚪</Text>
+            <Icon name="log-out-outline" size={22} color="#736F7A" style={{ marginRight: 16 }} />
             <Text style={styles.logoutText}>로그아웃</Text>
           </TouchableOpacity>
           </>
@@ -1223,7 +1223,7 @@ export default function ProfileScreen() {
 
           </View></View>
           <TouchableOpacity style={styles.logoutMenuItem} onPress={handleLogout}>
-            <Text style={styles.logoutIcon}>🚪</Text>
+            <Icon name="log-out-outline" size={22} color="#736F7A" style={{ marginRight: 16 }} />
             <Text style={styles.logoutText}>로그아웃</Text>
           </TouchableOpacity>
           </>
@@ -1255,7 +1255,7 @@ export default function ProfileScreen() {
         </View></View>
         {user?.role === 'operator' && (
           <TouchableOpacity style={styles.logoutMenuItem} onPress={handleLogout}>
-            <Text style={styles.logoutIcon}>🚪</Text>
+            <Icon name="log-out-outline" size={22} color="#736F7A" style={{ marginRight: 16 }} />
             <Text style={styles.logoutText}>로그아웃</Text>
           </TouchableOpacity>
         )}
@@ -1466,7 +1466,7 @@ export default function ProfileScreen() {
           return (
             <TouchableOpacity style={styles.previewRow} onPress={() => setShowPreview(true)} accessibilityLabel="상대에게 이렇게 보여요">
               <View style={{ flex: 1 }}>
-                <Text style={styles.previewTitle}>👀 상대에게 이렇게 보여요</Text>
+                <IconText name="eye-outline" style={styles.previewTitle}>상대에게 이렇게 보여요</IconText>
                 <Text style={styles.previewSub} numberOfLines={1}>채운 정도 {pct}%{missing.length ? ` · 빠진 것: ${missing.join(', ')}` : ' · 다 채웠어요'}</Text>
                 <View style={styles.previewBar}><View style={[styles.previewBarFill, { width: `${pct}%` }]} /></View>
               </View>
@@ -1850,12 +1850,12 @@ export default function ProfileScreen() {
                     <Text style={styles.wizardTitle}>모임 대표라면{'\n'}파트너로 활동해 보세요</Text>
                     <View style={{ marginTop: 16, gap: 12 }}>
                       {[
-                        ['🤝', '우리 모임 친구를 다른 모임 친구와 이어 줘요'],
-                        ['💰', '소개가 성사될 때마다 소개비를 받아요'],
-                        ['📄', '사업자가 없어도 시작할 수 있어요'],
+                        ['people-circle-outline', '우리 모임 친구를 다른 모임 친구와 이어 줘요'],
+                        ['cash-outline', '소개가 성사될 때마다 소개비를 받아요'],
+                        ['document-outline', '사업자가 없어도 시작할 수 있어요'],
                       ].map(([icon, text]) => (
                         <View key={text} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                          <Text style={{ fontSize: 20 }}>{icon}</Text>
+                          <MenuIcon name={icon as IconName} />
                           <Text style={{ flex: 1, fontSize: 14, color: '#434049' }}>{text}</Text>
                         </View>
                       ))}
@@ -1895,7 +1895,7 @@ export default function ProfileScreen() {
       <BottomSheet visible={showStoreModal} onClose={() => setShowStoreModal(false)} title="파트너 소개">
         {profileReview.reviewReady && profileReview.status === 'PENDING' && (
           <View style={styles.reviewBanner}>
-            <Text style={styles.reviewBannerTitle}>⏳ 소개 글 검수 중</Text>
+            <IconText name="hourglass-outline" style={styles.reviewBannerTitle}>소개 글 검수 중</IconText>
             <Text style={styles.reviewBannerText}>운영자가 확인하면 회원에게 보여요. 그 전까지는 이전 소개 글이 보여요.</Text>
           </View>
         )}
@@ -2043,7 +2043,7 @@ export default function ProfileScreen() {
           disabled={loading}
         >
           <Text style={styles.storeSaveBtnText}>
-            {loading ? '⏳ 저장 중...' : '✓ 저장하기'}
+            {loading ? '저장 중...' : '✓ 저장하기'}
           </Text>
         </TouchableOpacity>
       </BottomSheet>
@@ -2115,7 +2115,7 @@ export default function ProfileScreen() {
                       </View>
                     </View>
                     {c.freeReceived > 0 && (
-                      <Text style={styles.freeNote}>🎁 선물받은 무료 이용권 {c.freeReceived}회 · {c.freeAvailable > 0 ? '먼저 사용돼요' : '사용함'}</Text>
+                      <IconText name="gift-outline" style={styles.freeNote}>선물받은 무료 이용권 {c.freeReceived}회 · {c.freeAvailable > 0 ? '먼저 사용돼요' : '사용함'}</IconText>
                     )}
                     {c.refunded > 0 && <Text style={styles.refundedNote}>환불 {c.refunded}회</Text>}
                     <TouchableOpacity
@@ -2271,7 +2271,7 @@ export default function ProfileScreen() {
           <Text style={{ color: '#736F7A', paddingVertical: 20 }}>신뢰지표를 불러오지 못했습니다</Text>
         ) : (creditScore.finished_count ?? creditScore.total_proposed) === 0 ? (
           <View style={styles.comingSoonContainer}>
-            <Text style={styles.comingSoonIcon}>⭐</Text>
+            <Icon name="star-outline" size={40} color="#C9BCF5" style={{ marginBottom: 12 }} />
             <Text style={styles.comingSoonText}>아직 끝난 매칭이 없습니다</Text>
             <Text style={styles.comingSoonSub}>
               {creditScore.in_progress_count ? `진행 중 ${creditScore.in_progress_count}건 · ` : ''}첫 매칭이 마무리되면 등급이 산정됩니다

@@ -1,7 +1,7 @@
 // 휴대폰 알림: 홈 안내 카드(PushPrompt) · 마이 메뉴 줄(PushMenuRow) · 상태별 안내 시트(PushSheet)
 // 서버 준비 전(SQL 실행 전)이거나 지원하지 않는 환경이면 아무것도 보이지 않는다
 import React, { useCallback, useEffect, useState } from 'react';
-import { MenuIcon } from '@/components/Icon';
+import { MenuIcon, Icon } from '@/components/Icon';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Clipboard from 'expo-clipboard';
@@ -190,7 +190,7 @@ export function PushPrompt() {
   return (
     <>
       <View style={s.card}>
-        <Text style={s.cardIcon}>🔔</Text>
+        <Icon name="notifications-outline" size={26} color="#5B21FF" />
         <View style={{ flex: 1 }}>
           <Text style={s.cardTitle}>휴대폰 알림 받기</Text>
           <Text style={s.cardSub}>앱을 닫아 둬도 새 소식을 바로 알려드려요</Text>

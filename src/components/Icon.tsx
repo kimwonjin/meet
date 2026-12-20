@@ -18,13 +18,16 @@ export function MenuIcon({ name }: { name: IconName }) {
   );
 }
 
-// 버튼 안 '아이콘 + 글자' (예: 채팅). 아이콘 색은 글자 색을 따른다
-export function IconText({ name, text, style, size = 15 }: { name: IconName; text: string; style?: StyleProp<TextStyle>; size?: number }) {
-  const color = (StyleSheet.flatten(style)?.color as ColorValue) || '#4A4651';
+// 버튼·제목 안 '아이콘 + 글자' (예: 채팅). 아이콘 색은 글자 색을 따른다
+// text 대신 children으로 {변수}가 섞인 글도 넣을 수 있다
+export function IconText({ name, text, children, style, size, numberOfLines }: { name: IconName; text?: string; children?: React.ReactNode; style?: StyleProp<TextStyle>; size?: number; numberOfLines?: number }) {
+  const flat = StyleSheet.flatten(style) || {};
+  const color = (flat.color as ColorValue) || '#4A4651';
+  const iconSize = size ?? Math.round(((flat.fontSize as number) || 14) * 1.1);
   return (
     <View style={s.row}>
-      <Ionicons name={name} size={size} color={color} />
-      <Text style={style}>{text}</Text>
+      <Ionicons name={name} size={iconSize} color={color} />
+      <Text style={[style, s.shrink]} numberOfLines={numberOfLines}>{text ?? children}</Text>
     </View>
   );
 }
@@ -42,6 +45,7 @@ export function SearchInput({ style, boxStyle, ...rest }: TextInputProps & { box
 const s = StyleSheet.create({
   menuCircle: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#F1ECFF', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  shrink: { flexShrink: 1 },
   searchBox: { flexDirection: 'row', alignItems: 'center', position: 'relative', flex: 1 },
   searchIcon: { position: 'absolute', left: 12, zIndex: 1 },
   searchInput: { paddingLeft: 36, flex: 1 },

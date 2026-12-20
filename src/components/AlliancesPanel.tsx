@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import SkeletonScreen from '@/components/Skeleton';
-import { IconText, SearchInput } from '@/components/Icon';
+import { IconText, SearchInput, Icon } from '@/components/Icon';
 import { feeText, isFreeFee } from '@/lib/fee';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import {
@@ -406,7 +406,7 @@ export default function AlliancesPanel({ onIncoming }: { onIncoming?: (n: number
               {fewForFit && <Text style={styles.fitFew}>내 회원이 {ALLY_FIT_MIN_MEMBERS}명 이상 모이면 동맹 궁합을 알려 드려요</Text>}
               {rulesAvail && (
                 <TouchableOpacity onPress={() => { setRulesDraft(myRules); setRulesOpen(true); }} accessibilityLabel="내 동맹 받는 조건" hitSlop={6}>
-                  <Text style={styles.myRulesLine} numberOfLines={1}>🛡 내 동맹 받는 조건: {rulesSummary(myRules, myRegions) || '상관없음'} ›</Text>
+                  <IconText name="shield-checkmark-outline" style={styles.myRulesLine} numberOfLines={1}>내 동맹 받는 조건: {rulesSummary(myRules, myRegions) || '상관없음'} ›</IconText>
                 </TouchableOpacity>
               )}
             </View>
@@ -497,7 +497,7 @@ export default function AlliancesPanel({ onIncoming }: { onIncoming?: (n: number
                 <TouchableOpacity style={{ flex: 1 }} onPress={() => handleViewAlly(item)} activeOpacity={0.7}>
                   <View style={styles.connTop}>
                     <View style={styles.avatar}>
-                      <Text style={styles.avatarText}>💼</Text>
+                      <Icon name="briefcase-outline" size={22} color="#5B21FF" />
                     </View>
                     <View style={styles.connInfo}>
                       <Text style={styles.name}>{item.business_name || item.name}</Text>
@@ -524,10 +524,10 @@ export default function AlliancesPanel({ onIncoming }: { onIncoming?: (n: number
                         );
                       })()}
                       {rulesAvail && !alliance && !!rulesSummary(rulesMap[item.id] || DEFAULT_ALLY_RULES, regionsOf(item.main_region)) && (
-                        <Text style={styles.cardRules} numberOfLines={1}>🛡 받는 조건: {rulesSummary(rulesMap[item.id] || DEFAULT_ALLY_RULES, regionsOf(item.main_region))}</Text>
+                        <IconText name="shield-checkmark-outline" style={styles.cardRules} numberOfLines={1}>받는 조건: {rulesSummary(rulesMap[item.id] || DEFAULT_ALLY_RULES, regionsOf(item.main_region))}</IconText>
                       )}
                       {isIncoming ? (
-                        <Text style={styles.incomingLink}>🤝 동맹 요청 받음 · 소개 보기 ›</Text>
+                        <IconText name="people-circle-outline" style={styles.incomingLink}>동맹 요청 받음 · 소개 보기 ›</IconText>
                       ) : (
                         <Text style={styles.desc}>{isActive ? '동맹 중 · ' : ''}프로필 보기 ›</Text>
                       )}
@@ -675,7 +675,7 @@ export default function AlliancesPanel({ onIncoming }: { onIncoming?: (n: number
             <View>
               <View style={styles.modalHeader}>
                 <View style={styles.modalAvatar}>
-                  <Text style={styles.modalAvatarText}>💼</Text>
+                  <Icon name="briefcase-outline" size={38} color="#5B21FF" />
                 </View>
                 <Text style={styles.modalTitle}>{selectedAlly?.name}</Text>
               </View>
@@ -687,7 +687,7 @@ export default function AlliancesPanel({ onIncoming }: { onIncoming?: (n: number
                 const busy = allianceProcessingId === a.id;
                 return (
                   <View style={styles.reqBox}>
-                    <Text style={styles.reqTitle}>🤝 나에게 동맹을 요청했어요</Text>
+                    <IconText name="people-circle-outline" style={styles.reqTitle}>나에게 동맹을 요청했어요</IconText>
                     {allyNote === undefined ? (
                       <ActivityIndicator color="#5B21FF" style={{ marginVertical: 6, alignSelf: 'flex-start' }} />
                     ) : allyNote ? (
@@ -763,8 +763,8 @@ export default function AlliancesPanel({ onIncoming }: { onIncoming?: (n: number
                             <Avatar photoUrls={m.photo_urls} size={64} blur />
                             <View style={{ flex: 1, gap: 3 }}>
                               <Text style={styles.previewHead}>{head || '회원'}</Text>
-                              {!!body && <Text style={styles.previewInfo}>📏 {body}</Text>}
-                              {!!work && <Text style={styles.previewInfo} numberOfLines={1}>💼 {work}</Text>}
+                              {!!body && <IconText name="resize-outline" style={styles.previewInfo}>{body}</IconText>}
+                              {!!work && <IconText name="briefcase-outline" style={styles.previewInfo} numberOfLines={1}>{work}</IconText>}
                               {habits.length > 0 && (
                                 <View style={styles.previewChips}>
                                   {habits.map((h) => <Text key={h} style={styles.previewChip}>{h}</Text>)}
@@ -794,12 +794,12 @@ export default function AlliancesPanel({ onIncoming }: { onIncoming?: (n: number
                     </TouchableOpacity>
                   );
                 }
-                if (a?.status === 'PENDING') return <Text style={styles.memberLock}>🔒 동맹을 맺으면 사진과 자세한 프로필을 볼 수 있어요</Text>;
+                if (a?.status === 'PENDING') return <IconText name="lock-closed-outline" style={styles.memberLock}>동맹을 맺으면 사진과 자세한 프로필을 볼 수 있어요</IconText>;
                 const blk = selectedAlly ? blockOf(selectedAlly) : null;
                 if (blk) {
                   return (
                     <View>
-                      <Text style={styles.memberLock}>🔒 사진과 자세한 프로필은 동맹을 맺은 뒤 볼 수 있어요</Text>
+                      <IconText name="lock-closed-outline" style={styles.memberLock}>사진과 자세한 프로필은 동맹을 맺은 뒤 볼 수 있어요</IconText>
                       <TouchableOpacity style={[styles.blockedBtn, { alignSelf: 'stretch', paddingVertical: 14 }]} onPress={() => showBlock(blk)} accessibilityLabel={blk.text}>
                         <Text style={[styles.blockedBtnText, { textAlign: 'center' }]}>{blk.text}</Text>
                       </TouchableOpacity>
@@ -808,7 +808,7 @@ export default function AlliancesPanel({ onIncoming }: { onIncoming?: (n: number
                 }
                 return (
                   <View>
-                    <Text style={styles.memberLock}>🔒 사진과 자세한 프로필은 동맹을 맺은 뒤 볼 수 있어요</Text>
+                    <IconText name="lock-closed-outline" style={styles.memberLock}>사진과 자세한 프로필은 동맹을 맺은 뒤 볼 수 있어요</IconText>
                     <TouchableOpacity
                       style={styles.noteSendBtn}
                       onPress={() => { const t = selectedAlly; setSelectedAlly(null); setRequestNote(DEFAULT_NOTE); setRequestTarget({ id: t.id, name: t.business_name || t.name || '파트너' }); }}
@@ -848,7 +848,7 @@ export default function AlliancesPanel({ onIncoming }: { onIncoming?: (n: number
         </TouchableOpacity>
       </BottomSheet>
 
-      <BottomSheet visible={!!justAllied} onClose={() => setJustAllied(null)} title="🎉 동맹을 맺었어요">
+      <BottomSheet visible={!!justAllied} onClose={() => setJustAllied(null)} title="동맹을 맺었어요">
         <Text style={styles.alliedBody}>
           {justAllied?.name}님과 서로의 회원을 소개할 수 있어요.{'\n'}
           {justAllied?.count === undefined ? '동맹 회원을 세는 중이에요…' : justAllied.count ? `지금 동맹 회원 ${justAllied.count}명을 볼 수 있어요.` : '아직 상대 회원이 없어요. 회원이 생기면 동맹 회원에 보여요.'}

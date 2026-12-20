@@ -1,6 +1,7 @@
 // 운영자 '회원·파트너 찾기': 이름이나 전화번호 뒷자리로 찾고, 한 사람의 상태를 보고, 대화·정지·해제
 // 목록 → 한 사람 보기 (2단계). 정지는 같은 시트 안에서 사유를 적고 한 번 더 누른다
 import React, { useEffect, useRef, useState } from 'react';
+import { IconText } from '@/components/Icon';
 import { feeText, isFreeFee } from '@/lib/fee';
 import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -24,7 +25,7 @@ export function UserLookupRow({ style }: { style?: any }) {
   return (
     <>
       <TouchableOpacity style={[s.row, style]} onPress={() => setOpen(true)} accessibilityLabel="회원·파트너 찾기">
-        <Text style={s.rowT}>🔎 회원·파트너 찾기</Text>
+        <IconText name="search-outline" style={s.rowT}>회원·파트너 찾기</IconText>
         <Text style={s.rowSub}>이름·번호 뒷자리로 ›</Text>
       </TouchableOpacity>
       <UserLookupSheet visible={open} onClose={() => setOpen(false)} />
@@ -158,7 +159,7 @@ export default function UserLookupSheet({ visible, onClose }: { visible: boolean
 
           {!sel.withdrawn_at && (
             <TouchableOpacity style={s.primary} onPress={() => { onClose(); router.push({ pathname: '/chat', params: { with: sel.id, name: sel.name } }); }} accessibilityLabel={`${sel.name}님과 대화하기`}>
-              <Text style={s.primaryT}>💬 대화하기</Text>
+              <IconText name="chatbubble-outline" style={s.primaryT}>대화하기</IconText>
             </TouchableOpacity>
           )}
           {!sel.withdrawn_at && (sel.suspended_at ? (

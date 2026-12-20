@@ -1,7 +1,7 @@
 // '의견 보내기': 마이 메뉴 줄 + 작성 시트 (모든 역할)
 // 운영자 현황 탭에서는 받은 의견 목록(FeedbackInbox)으로 본다
 import React, { useCallback, useEffect, useState } from 'react';
-import { MenuIcon } from '@/components/Icon';
+import { MenuIcon, IconText } from '@/components/Icon';
 import { ActivityIndicator, Image, Linking, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import BottomSheet from './BottomSheet';
@@ -88,7 +88,7 @@ export function FeedbackMenuRow({ styles: m }: { styles: { menuItem: any; menuIc
               </View>
             ) : (
               <TouchableOpacity style={s.attach} onPress={attach} disabled={uploading} accessibilityLabel="화면 사진 붙이기">
-                {uploading ? <ActivityIndicator size="small" color="#5B21FF" /> : <Text style={s.attachT}>📎 화면 사진 붙이기 (선택)</Text>}
+                {uploading ? <ActivityIndicator size="small" color="#5B21FF" /> : <IconText name="attach-outline" style={s.attachT}>화면 사진 붙이기 (선택)</IconText>}
               </TouchableOpacity>
             )}
           </View>
@@ -143,7 +143,7 @@ export function FeedbackInbox() {
               <Text style={s.itemMsg}>{r.message}</Text>
               {!!r.photo_url && (
                 <TouchableOpacity onPress={() => Linking.openURL(r.photo_url)} accessibilityLabel="붙인 사진 보기">
-                  <Text style={s.photoLink}>📎 붙인 사진 보기</Text>
+                  <IconText name="attach-outline" style={s.photoLink}>붙인 사진 보기</IconText>
                 </TouchableOpacity>
               )}
             </View>

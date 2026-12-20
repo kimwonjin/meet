@@ -1,5 +1,6 @@
 // 운영자 현황 탭 '종사자 명단' 줄 + 시트: 활동 중인 파트너 명단, 지난 변경신고 뒤 바뀐 사람, 명단 내려받기, '변경신고 했어요'
 import React, { useCallback, useState } from 'react';
+import { IconText } from '@/components/Icon';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import BottomSheet from './BottomSheet';
@@ -29,7 +30,7 @@ export function StaffRosterRow({ style }: { style?: any }) {
   return (
     <>
       <TouchableOpacity style={[s.row, d && d.count > 0 && s.rowDue, style]} onPress={() => setOpen(true)} accessibilityLabel="종사자 명단">
-        <Text style={s.rowT}>📋 종사자 명단 {staff ? `${staff.length}명` : ''}</Text>
+        <IconText name="list-outline" style={s.rowT}>종사자 명단 {staff ? `${staff.length}명` : ''}</IconText>
         <Text style={[s.rowSub, d && d.count > 0 && { color: '#E5484D', fontWeight: '700' }]}>{!d ? '' : d.count > 0 ? `변경신고 필요 ${d.count}명 ›` : '신고와 같아요 ›'}</Text>
       </TouchableOpacity>
       <BottomSheet visible={open} onClose={() => setOpen(false)} title="종사자 명단">

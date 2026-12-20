@@ -1,6 +1,6 @@
 // 파트너 '자리 비움': 마이 메뉴 줄(AwayMenuRow) · 기간 고르기 시트 · 홈 배너(AwayBanner) · 채팅 안내(AwayChatNotice)
 import React, { useCallback, useEffect, useState } from 'react';
-import { MenuIcon } from '@/components/Icon';
+import { MenuIcon, IconText } from '@/components/Icon';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import BottomSheet from './BottomSheet';
@@ -101,7 +101,7 @@ export function AwayBanner() {
   return (
     <>
       <View style={s.banner}>
-        <Text style={s.bannerT}>🏖 {awayLabel(state.until)}까지 자리 비움 중</Text>
+        <IconText name="sunny-outline" style={s.bannerT}>{awayLabel(state.until)}까지 자리 비움 중</IconText>
         <TouchableOpacity style={s.bannerBtn} onPress={() => setOpen(true)} accessibilityLabel="자리 비움 끝내기 열기">
           <Text style={s.bannerBtnT}>끝내기</Text>
         </TouchableOpacity>
@@ -123,7 +123,7 @@ export function AwayChatNotice({ partnerId, name }: { partnerId: string; name: s
   if (!until) return null;
   return (
     <View style={s.notice} accessibilityLabel="파트너 자리 비움 안내">
-      <Text style={s.noticeT}>🏖 {name}님은 {awayLabel(until)}까지 자리를 비워요. 답이 늦을 수 있어요</Text>
+      <IconText name="sunny-outline" style={s.noticeT}>{name}님은 {awayLabel(until)}까지 자리를 비워요. 답이 늦을 수 있어요</IconText>
     </View>
   );
 }

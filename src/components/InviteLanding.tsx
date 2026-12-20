@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { IconText } from '@/components/Icon';
 import { feeText, isFreeFee } from '@/lib/fee';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
@@ -216,7 +217,7 @@ export default function InviteLanding({ partnerId, code, inactive }: { partnerId
                     {!!coupleCount && (
                       <View style={styles.fact}>
                         <Text style={styles.factLabel}>커플 성사</Text>
-                        <Text style={styles.factValue}>💞 {coupleCount}쌍</Text>
+                        <IconText name="heart-outline" style={styles.factValue}>{coupleCount}쌍</IconText>
                       </View>
                     )}
                   </View>

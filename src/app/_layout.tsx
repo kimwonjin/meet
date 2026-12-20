@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import '@/lib/magnet';
+import { Icon } from '@/components/Icon';
 import '@/lib/tapOrigin';
 import { DefaultTheme, ThemeProvider } from 'expo-router';
 import { registerServiceWorker } from '@/lib/push';
@@ -81,7 +82,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   console.error('화면 오류:', error);
   return (
     <View style={errorStyles.wrap}>
-      <Text style={errorStyles.icon}>😥</Text>
+      <Icon name="alert-circle-outline" size={44} color="#C9BCF5" />
       <Text style={errorStyles.title}>문제가 생겼어요</Text>
       <Text style={errorStyles.sub}>잠시 후 다시 시도해주세요. 계속되면 채팅 › 운영자에게 문의해주세요.</Text>
       <TouchableOpacity style={errorStyles.btn} onPress={retry}>
