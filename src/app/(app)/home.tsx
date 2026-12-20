@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { isPartnerIntroWritten } from '@/lib/partnerIntroState';
+import CountUp from '@/components/CountUp';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import SkeletonScreen from '@/components/Skeleton';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
@@ -933,15 +934,19 @@ export default function HomeScreen() {
         <Text style={styles.aH3}>내 현황</Text>
         <View style={styles.aStats} accessibilityLabel="내 현황">
           <TouchableOpacity style={styles.aStat} onPress={() => router.push('/connectors')} accessibilityLabel={`내 회원 ${approvedMemberCount}명`}>
-            <Text style={styles.aStatV}>{approvedMemberCount}명</Text>
+            <CountUp style={styles.aStatV} value={approvedMemberCount} format={(n) => `${n}명`} />
             <Text style={styles.aStatL}>내 회원</Text>
           </TouchableOpacity>
           <View style={[styles.aStat, styles.aStatMid]} accessibilityLabel={`이번 달 성사 ${settledThisMonth}건`}>
-            <Text style={styles.aStatV}>{settledThisMonth}건</Text>
+            <CountUp style={styles.aStatV} value={settledThisMonth} format={(n) => `${n}건`} />
             <Text style={styles.aStatL}>이번 달 성사</Text>
           </View>
           <TouchableOpacity style={styles.aStat} onPress={() => router.push({ pathname: '/profile', params: { open: 'settlements' } })} accessibilityLabel="출금 가능 금액">
-            <Text style={styles.aStatV} numberOfLines={1} adjustsFontSizeToFit>{payoutAvailable === null ? '-' : manwon(payoutAvailable)}</Text>
+            {payoutAvailable === null ? (
+              <Text style={styles.aStatV}>-</Text>
+            ) : (
+              <CountUp style={styles.aStatV} numberOfLines={1} adjustsFontSizeToFit value={payoutAvailable} format={manwon} />
+            )}
             <Text style={styles.aStatL}>출금 가능</Text>
           </TouchableOpacity>
         </View>
@@ -1610,7 +1615,7 @@ export default function HomeScreen() {
       >
         <Text style={styles.mCreditL}>남은 이용권</Text>
         <Text style={styles.mCreditV}>
-          {remainingSessions === null ? '-' : `${remainingSessions}회`}
+          {remainingSessions === null ? '-' : <CountUp value={remainingSessions} format={(n) => `${n}회`} />}
           {inUseSessions > 0 && remainingSessions ? <Text style={styles.mCreditS}>  진행 중 {Math.min(inUseSessions, remainingSessions)}회</Text> : null}
           {freeSessions > 0 && <Text style={styles.mCreditS}>  무료 {freeSessions}회 포함</Text>} ›
         </Text>
@@ -1733,7 +1738,7 @@ export default function HomeScreen() {
         </TouchableOpacity>
       </BottomSheet>
 
-      <BottomSheet visible={matchSheet !== null} onClose={() => setMatchSheet(null)} title={sheetProfile ? '소개팅 상대' : matchSheet?.title}>
+      <BottomSheet grow visible={matchSheet !== null} onClose={() => setMatchSheet(null)} title={sheetProfile ? '소개팅 상대' : matchSheet?.title}>
         {sheetProfile ? (
           <>
             {matchSheet && matchSheet.ids.length > 0 && !(matchSheet.ids.length === 1 && matchSheet.profileOf && sheetItems[0] && !(sheetItems[0].isHopeful1 ? sheetItems[0].hopeful_1_approved : sheetItems[0].hopeful_2_approved)) && (

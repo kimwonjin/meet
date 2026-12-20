@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import SkeletonScreen from '@/components/Skeleton';
+import { useSlidingIndicator } from '@/hooks/use-sliding-indicator';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import {
   View,
@@ -9,6 +10,7 @@ import {
   ActivityIndicator,
   FlatList,
   TextInput,
+  Animated,
 } from 'react-native';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useFocusPolling } from '@/hooks/use-focus-polling';
@@ -65,6 +67,8 @@ export default function MatchingScreen() {
   const [includeAllies, setIncludeAllies] = useState(true);
   // 새 매칭(제안) / 매칭내역(진행 중·마무리) / 동맹(다른 파트너와 동맹 맺기)
   const [view, setView] = useState<'active' | 'history' | 'ally'>('active');
+  // 위쪽 칸(새 매칭·매칭내역·동맹)의 흰 배경이 고른 칸으로 미끄러진다
+  const viewSlide = useSlidingIndicator(view);
   // 받은 동맹 요청 수 ('동맹' 칸 숫자)
   const [allyIncoming, setAllyIncoming] = useState(0);
   // 회원 후보 필터 (회원 탭과 같은 필터)
@@ -1590,6 +1594,7 @@ export default function MatchingScreen() {
       </View>
 
       <View style={styles.viewRow}>
+        <Animated.View pointerEvents="none" style={[styles.viewPill, viewSlide.indicatorStyle]} />
         {([
           ['active', '새 매칭', 0, '매칭 제안 화면'],
           ['history', '매칭내역', activeMatches.length, '매칭내역 화면'],
@@ -1597,6 +1602,7 @@ export default function MatchingScreen() {
         ] as const).map(([key, label, count, a11y]) => (
           <TouchableOpacity
             key={key}
+            onLayout={viewSlide.onItemLayout(key)}
             style={[styles.viewBtn, view === key && styles.viewBtnActive]}
             onPress={() => { setView(key); setStageFilter(null); if (key !== 'ally') fetchAllyConnectors(); }}
             accessibilityRole="tab"
@@ -1668,11 +1674,11 @@ export default function MatchingScreen() {
         onConfirm={(date) => scheduleMatchId && handleSetSchedule(scheduleMatchId, date)}
       />
 
-      <BottomSheet visible={viewMember !== null} onClose={() => setViewMember(null)} title={viewMember?.partner ? `${viewMember.partner} 파트너의 회원` : '회원 프로필'}>
+      <BottomSheet grow visible={viewMember !== null} onClose={() => setViewMember(null)} title={viewMember?.partner ? `${viewMember.partner} 파트너의 회원` : '회원 프로필'}>
         {viewMember && <MemberProfileView member={viewMember.member} showBirthDate />}
       </BottomSheet>
 
-      <BottomSheet visible={previewMember !== null} onClose={() => setPreviewMember(null)} title="회원 프로필">
+      <BottomSheet grow visible={previewMember !== null} onClose={() => setPreviewMember(null)} title="회원 프로필">
         {previewMember && (() => {
           const { member, connectorId } = previewMember;
           const isSelected = selectedForMatch.some((s) => s.id === member.id);
@@ -1831,9 +1837,9 @@ const styles = StyleSheet.create({
   viewCountNew: { backgroundColor: '#5B21FF' },
   viewCountText: { fontSize: 11, fontWeight: '700', color: '#6E6B75' },
   viewCountTextNew: { color: '#fff' },
-  viewBtnActive: {
-    backgroundColor: '#fff',
-  },
+  // 흰 배경은 viewPill이 따로 그리며 미끄러진다
+  viewBtnActive: {},
+  viewPill: { top: 4, bottom: 4, borderRadius: 8, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 4, shadowOffset: { width: 0, height: 1 } },
   viewBtnText: {
     fontSize: 14,
     fontWeight: '600',

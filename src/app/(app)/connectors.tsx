@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import SkeletonScreen from '@/components/Skeleton';
+import { useSlidingIndicator } from '@/hooks/use-sliding-indicator';
 import { feeText, isFreeFee } from '@/lib/fee';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, ActivityIndicator, FlatList, TextInput } from 'react-native';
+import { Animated, View, Text, ScrollView, StyleSheet, TouchableOpacity, ActivityIndicator, FlatList, TextInput } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { isPartnerIntroWritten } from '@/lib/partnerIntroState';
 import { useFocusPolling } from '@/hooks/use-focus-polling';
@@ -142,6 +143,8 @@ export default function ConnectorsScreen() {
   const [reviewSummaries, setReviewSummaries] = useState<Record<string, ReviewSummary>>({});
   const [reviews, setReviews] = useState<Review[] | null>(null);
   const [tabStatus, setTabStatus] = useState<'pending' | 'approved' | 'ally'>('approved');
+  // 회원 탭 밑줄이 고른 칸으로 미끄러지듯 따라간다
+  const subTabSlide = useSlidingIndicator(tabStatus);
   // 동맹 연결자들이 승인한 회원 (동맹 매칭 전에 어떤 회원인지 확인용)
   const [allyMembers, setAllyMembers] = useState<any[]>([]);
   // 파트너가 직접 만나 확인한 회원 (목록의 '✓ 확인' 표시)
@@ -602,12 +605,14 @@ export default function ConnectorsScreen() {
           ] as const).map(([key, label]) => (
             <TouchableOpacity
               key={key}
+              onLayout={subTabSlide.onItemLayout(key)}
               style={[styles.subTab, tabStatus === key && styles.activeSubTab]}
               onPress={() => { setTabStatus(key); setAllyOf(null); }}
             >
               <Text style={[styles.subTabText, tabStatus === key && styles.activeSubTabText]}>{label}</Text>
             </TouchableOpacity>
           ))}
+          <Animated.View pointerEvents="none" style={[styles.subTabLine, subTabSlide.indicatorStyle]} />
         </View>
 
         {/* 한 동맹 파트너의 회원만 보는 중: 위치를 알리고 전체로 바로 돌아갈 수 있게 */}
@@ -766,7 +771,7 @@ export default function ConnectorsScreen() {
 
         {/* Connector 바텀시트 */}
         {selectedConnector && user?.role === 'connector' && (
-          <BottomSheet visible onClose={() => setSelectedConnector(null)} title="회원 프로필">
+          <BottomSheet grow visible onClose={() => setSelectedConnector(null)} title="회원 프로필">
                 <View>
                   {selectedConnector && <MemberProfileView member={selectedConnector} showBirthDate verified={tabStatus === 'pending' ? undefined : verifiedIds.has(selectedConnector.id)} />}
                   {(tabStatus === 'approved' || tabStatus === 'ally') && pausedIds.has(selectedConnector.id) && (
@@ -1019,6 +1024,7 @@ export default function ConnectorsScreen() {
       />
 
       <BottomSheet
+        grow={!buyFirst}
         visible={selectedConnector !== null}
         onClose={() => { setSelectedConnector(null); setBuyFirst(false); }}
         title={buyFirst ? '이용권 구매' : '파트너 정보'}
@@ -1655,9 +1661,9 @@ const styles = StyleSheet.create({
     borderBottomColor: '#EFEDF2',
     alignItems: 'center',
   },
-  activeSubTab: {
-    borderBottomColor: '#5B21FF',
-  },
+  // 보라 밑줄은 subTabLine이 따로 그리며 미끄러진다 (칸에는 회색 바닥선만)
+  activeSubTab: {},
+  subTabLine: { bottom: 0, height: 2, borderRadius: 1, backgroundColor: '#5B21FF' },
   subTabText: {
     fontSize: 11,
     fontWeight: '600',
