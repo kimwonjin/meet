@@ -138,7 +138,7 @@ function LinkPreviewMock({ message, url, code, me, partnerName }: { message: str
           <Image source={{ uri: img }} onError={() => { if (img !== fallback) setImg(fallback); }} style={mock.img} resizeMode="cover" accessibilityLabel="링크 미리보기 그림" />
           <View style={mock.cardBody}>
             <Text style={mock.cardTitle} numberOfLines={1}>{name} 파트너의 두두인연 초대장</Text>
-            <Text style={mock.cardDesc} numberOfLines={2}>{desc}</Text>
+            <Text style={mock.cardDesc} numberOfLines={1}>{desc}</Text>
             <Text style={mock.cardHost} numberOfLines={1}>{host}</Text>
           </View>
         </View>
@@ -149,20 +149,20 @@ function LinkPreviewMock({ message, url, code, me, partnerName }: { message: str
 }
 
 const mock = StyleSheet.create({
-  wrap: { marginBottom: 18 },
-  labelRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 8 },
+  wrap: { marginBottom: 16 },
+  labelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, marginBottom: 6 },
   label: { fontSize: 12, color: '#8B7BC8', fontWeight: '600' },
-  // 채팅방 바탕: 특정 메신저를 흉내 내지 않는 연한 회색
-  chat: { backgroundColor: '#EEF0F4', borderRadius: 14, padding: 12, alignItems: 'flex-end', gap: 6 },
-  bubble: { maxWidth: '86%', backgroundColor: '#fff', borderRadius: 14, borderTopRightRadius: 4, paddingHorizontal: 12, paddingVertical: 9 },
-  msg: { fontSize: 13, color: '#322F38', lineHeight: 19 },
-  card: { width: '86%', backgroundColor: '#fff', borderRadius: 12, overflow: 'hidden' },
+  // 채팅방 바탕: 특정 메신저를 흉내 내지 않는 연한 회색. 실제 크기보다 작게(약 60%) 줄여 모양만 보여 준다
+  chat: { width: '100%', maxWidth: 280, alignSelf: 'center', backgroundColor: '#EEF0F4', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 10, alignItems: 'flex-end', gap: 4 },
+  bubble: { maxWidth: '88%', backgroundColor: '#fff', borderRadius: 10, borderTopRightRadius: 3, paddingHorizontal: 9, paddingVertical: 6 },
+  msg: { fontSize: 10.5, color: '#322F38', lineHeight: 15 },
+  card: { width: '76%', backgroundColor: '#fff', borderRadius: 9, overflow: 'hidden' },
   img: { width: '100%', aspectRatio: 1200 / 630, backgroundColor: '#F7F4FF' },
-  cardBody: { paddingHorizontal: 12, paddingVertical: 10, gap: 3 },
-  cardTitle: { fontSize: 13, fontWeight: '700', color: '#211E27' },
-  cardDesc: { fontSize: 12, color: '#65626B', lineHeight: 17 },
-  cardHost: { fontSize: 11, color: '#A09CA8', marginTop: 2 },
-  note: { fontSize: 11, color: '#A09CA8', marginTop: 6, lineHeight: 16 },
+  cardBody: { paddingHorizontal: 8, paddingVertical: 6, gap: 1 },
+  cardTitle: { fontSize: 10.5, fontWeight: '700', color: '#211E27' },
+  cardDesc: { fontSize: 9.5, color: '#65626B', lineHeight: 13 },
+  cardHost: { fontSize: 9, color: '#A09CA8', marginTop: 1 },
+  note: { fontSize: 11, color: '#A09CA8', marginTop: 6, lineHeight: 16, textAlign: 'center' },
 });
 
 function ToolSection({ id, title, sub, openTool, setOpenTool, children }: {
