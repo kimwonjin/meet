@@ -55,6 +55,8 @@ interface Connector {
   service_description?: string;
   ally_connector_id?: string;
   ally_connector_name?: string;
+  // 동맹 회원을 지금 제안할 수 없는 이유 (쉬는 중·만남 중·이용권 없음), 없으면 제안 가능
+  ally_block?: string | null;
   intro?: string;
   career?: string;
   partner_photo_urls?: string[];
@@ -718,6 +720,7 @@ export default function ConnectorsScreen() {
                         {!!(item as any).suspended_at && <Text style={styles.suspendedTag}>  이용 정지</Text>}
                         {tabStatus !== 'pending' && verifiedIds.has(item.id) && <Text style={styles.verifiedTag}>  ✓ 확인</Text>}
                         {tabStatus !== 'pending' && pausedIds.has(item.id) && <Text style={styles.pausedTag}>  쉬는 중</Text>}
+                        {tabStatus === 'ally' && !!item.ally_block && <Text style={styles.pausedTag}>  {item.ally_block}</Text>}
                       </Text>
                       <Text style={styles.desc}>
                         {tabStatus === 'ally'
@@ -751,36 +754,7 @@ export default function ConnectorsScreen() {
                     </TouchableOpacity>
                   </View>
                 )}
-                {tabStatus === 'ally' && !!item.ally_connector_id && (
-                  <View style={styles.meta}>
-                    {/* 이 동맹 회원을 골라 둔 채 매칭 제안 화면을 연다: 내 회원 한 명만 고르면 된다 */}
-                    {item.ally_block ? (
-                      // 지금은 제안할 수 없는 회원: 이유를 보여 주고 버튼은 흐리게 (누르면 한 번 더 알려 줌)
-                      <TouchableOpacity
-                        style={[styles.allyProposeBtn, styles.allyProposeBtnOff]}
-                        onPress={() => toast.show(item.ally_block === '이용권 없음' ? '이용권이 없는 회원이에요. 담당 파트너에게 채팅으로 물어보세요' : item.ally_block === '만남 중' ? '다른 소개가 진행 중인 회원이에요. 끝나면 제안할 수 있어요' : '소개를 잠시 쉬고 있는 회원이에요', 'info')}
-                        accessibilityLabel={`${item.name} ${item.ally_block}`}
-                      >
-                        <Text style={styles.allyProposeBtnOffT}>{item.ally_block}</Text>
-                      </TouchableOpacity>
-                    ) : (
-                      <TouchableOpacity
-                        style={styles.allyProposeBtn}
-                        onPress={() => router.push({ pathname: '/matching', params: { pick: item.id, pickFrom: item.ally_connector_id } })}
-                        accessibilityLabel={`${item.name} 회원으로 매칭 제안`}
-                      >
-                        <IconText name="heart-outline" text="매칭 제안" style={styles.allyProposeBtnText} />
-                      </TouchableOpacity>
-                    )}
-                    <TouchableOpacity
-                      style={styles.chatShortcutBtn}
-                      onPress={() => router.push({ pathname: '/chat', params: { with: item.ally_connector_id, name: item.ally_connector_name } })}
-                      accessibilityLabel={`${item.ally_connector_name} 파트너와 채팅`}
-                    >
-                      <IconText name="chatbubble-outline" text="파트너 채팅" style={styles.chatShortcutBtnText} />
-                    </TouchableOpacity>
-                  </View>
-                )}
+                {/* 동맹 회원 카드: 버튼 없이 깔끔하게. 매칭 제안·담당 파트너 채팅은 카드를 눌러 프로필에서 */}
                 {tabStatus === 'approved' && (
                   <View style={styles.meta}>
                     {/* '내 회원' 탭이라 '승인됨' 표시는 두지 않는다 */}
@@ -808,7 +782,14 @@ export default function ConnectorsScreen() {
                   {(tabStatus === 'approved' || tabStatus === 'ally') && pausedIds.has(selectedConnector.id) && (
                     <IconText name="pause-circle-outline" style={styles.pausedNote}>회원이 소개를 잠시 쉬고 있어요. 다시 시작하면 매칭을 제안할 수 있어요</IconText>
                   )}
-                  {(tabStatus === 'approved' || (tabStatus === 'ally' && !!selectedConnector?.ally_connector_id)) && !pausedIds.has(selectedConnector.id) && (
+                  {tabStatus === 'ally' && !!selectedConnector?.ally_block && (
+                    <View style={styles.proposeOff} accessibilityLabel={`지금은 매칭 제안 불가: ${selectedConnector.ally_block}`}>
+                      <Text style={styles.proposeOffT}>
+                        {selectedConnector.ally_block === '이용권 없음' ? '이용권이 없는 회원이에요. 담당 파트너에게 채팅으로 물어보세요' : selectedConnector.ally_block === '만남 중' ? '다른 소개가 진행 중이에요. 끝나면 매칭을 제안할 수 있어요' : '소개를 잠시 쉬고 있는 회원이에요'}
+                      </Text>
+                    </View>
+                  )}
+                  {(tabStatus === 'approved' || (tabStatus === 'ally' && !!selectedConnector?.ally_connector_id && !selectedConnector?.ally_block)) && !pausedIds.has(selectedConnector.id) && (
                     <TouchableOpacity
                       style={styles.proposeBtn}
                       onPress={() => {
@@ -1248,6 +1229,8 @@ export default function ConnectorsScreen() {
 }
 
 const styles = StyleSheet.create({
+  proposeOff: { marginTop: 16, borderRadius: 12, backgroundColor: '#F7F6F9', paddingVertical: 14, paddingHorizontal: 16 },
+  proposeOffT: { fontSize: 14, color: '#736F7A', textAlign: 'center', lineHeight: 20 },
   allyProposeBtnOff: { borderColor: '#E4E1EA', backgroundColor: '#F7F6F9' },
   allyProposeBtnOffT: { fontSize: 13, fontWeight: '600', color: '#8F8C95' },
   allyOfChip: { alignSelf: 'flex-start', marginHorizontal: 20, marginTop: 10, backgroundColor: '#F1ECFF', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6 },
