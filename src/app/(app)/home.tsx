@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { isPartnerIntroWritten } from '@/lib/partnerIntroState';
+import Emoji3D from '@/components/Emoji3D';
 import { IconText } from '@/components/Icon';
 import CountUp from '@/components/CountUp';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -1495,7 +1496,7 @@ export default function HomeScreen() {
   return (
     <ScrollView style={styles.aPage} refreshControl={pullRefresh}>
       <View style={styles.aTop}>
-        <Text style={styles.aHi}>{user?.name}님, {isNew && profileGaps.length > 0 ? '반가워요 👋' : '안녕하세요'}</Text>
+        <Text style={styles.aHi}>{user?.name}님, {isNew && profileGaps.length > 0 ? <>반가워요<Emoji3D name="wave" size={22} /></> : '안녕하세요'}</Text>
         <NotificationBell />
       </View>
 

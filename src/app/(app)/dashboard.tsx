@@ -3,6 +3,7 @@
 // - 지금 처리할 일 (누르면 정산관리의 해당 칸으로)
 // - 30일 동안 매칭 제안이 없는 파트너 (채팅으로 바로 연락)
 import React, { useCallback, useEffect, useState } from 'react';
+import Emoji3D from '@/components/Emoji3D';
 import { IconText } from '@/components/Icon';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Redirect, useFocusEffect, useRouter } from 'expo-router';
@@ -246,7 +247,7 @@ export default function DashboardScreen() {
       <Text style={s.h2}>30일 동안 제안이 없는 파트너 {idle ? <Text style={s.h2Zero}>{idle.length}명</Text> : null}</Text>
       <View style={s.card}>
         {!idle ? <ActivityIndicator color="#5B21FF" style={{ marginVertical: 12 }} /> : idle.length === 0 ? (
-          <Text style={s.empty}>모든 파트너가 최근 30일 안에 매칭을 제안했어요 👍</Text>
+          <Text style={s.empty}>모든 파트너가 최근 30일 안에 매칭을 제안했어요<Emoji3D name="thumbs" size={18} /></Text>
         ) : (
           <>
             {shownIdle.map((p: any) => (

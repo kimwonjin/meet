@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Emoji3D from '@/components/Emoji3D';
 import { IconText } from '@/components/Icon';
 import { feeText, isFreeFee } from '@/lib/fee';
 import { useRouter } from 'expo-router';
@@ -177,7 +178,7 @@ export default function InviteLanding({ partnerId, code, inactive }: { partnerId
         <>
           {showProfile ? (
             <>
-              <Text style={styles.headline}>{title}에서{'\n'}초대장이 도착했어요 💌</Text>
+              <Text style={styles.headline}>{title}에서{'\n'}초대장이 도착했어요<Emoji3D name="letter" size={30} /></Text>
               <Text style={styles.sub}>가입하면 이 파트너에게 바로 연결돼요. 파트너가 회원님께 맞는 분을 직접 소개해 드려요.</Text>
 
               <View style={styles.card}>
@@ -237,7 +238,7 @@ export default function InviteLanding({ partnerId, code, inactive }: { partnerId
             </>
           ) : (
             <>
-              <Text style={styles.headline}>두두인연에{'\n'}초대받았어요 💌</Text>
+              <Text style={styles.headline}>두두인연에{'\n'}초대받았어요<Emoji3D name="letter" size={30} /></Text>
               <Text style={styles.sub}>가입하면 초대한 파트너에게 바로 연결돼요.</Text>
             </>
           )}

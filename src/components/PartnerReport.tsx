@@ -8,6 +8,7 @@
 // - 만남까지 간 비율: 그 달 제안 중 결과가 나온 제안에서 만남까지 간 비율
 // - 거절 이유: 그 달 제안 중 회원이 거절하며 고른 이유별 건수 · 소감: 그 달 만남에서 내 회원이 남긴 한 줄 (SQL 전이면 숨김)
 import React, { useEffect, useMemo, useState } from 'react';
+import Emoji3D from '@/components/Emoji3D';
 import { IconText } from '@/components/Icon';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import BottomSheet from './BottomSheet';
@@ -138,7 +139,7 @@ export default function PartnerReportSheet({ visible, onClose }: { visible: bool
   };
 
   const headline = !cur ? '' : cur.met > 0
-    ? `${isThisMonth ? '이번 달' : `${ym.m}월에`} ${cur.met}쌍이 만났어요 👏`
+    ? `${isThisMonth ? '이번 달' : `${ym.m}월에`} ${cur.met}쌍이 만났어요`
     : cur.proposed > 0 ? `${isThisMonth ? '이번 달' : `${ym.m}월에`} ${cur.proposed}건을 소개했어요` : `${isThisMonth ? '이번 달' : `${ym.m}월에`}는 아직 소개가 없어요`;
 
   return (
@@ -159,7 +160,7 @@ export default function PartnerReportSheet({ visible, onClose }: { visible: bool
         <ActivityIndicator color="#5B21FF" style={{ marginVertical: 40 }} />
       ) : (
         <View style={{ gap: 12, paddingBottom: 8 }}>
-          <Text style={s.headline}>{headline}</Text>
+          <Text style={s.headline}>{headline}{!!cur && cur.met > 0 && <Emoji3D name="clap" size={24} />}</Text>
           <View style={s.grid}>
             {([
               ['매칭 제안', `${cur.proposed}건`, delta(cur.proposed, prev.proposed, (n) => `${n}건`)],
