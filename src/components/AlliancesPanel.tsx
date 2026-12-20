@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import SkeletonScreen from '@/components/Skeleton';
+import { IconText, SearchInput } from '@/components/Icon';
 import { feeText, isFreeFee } from '@/lib/fee';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import {
@@ -419,9 +420,10 @@ export default function AlliancesPanel({ onIncoming }: { onIncoming?: (n: number
               </Text>
             </TouchableOpacity>
           </View>
-          <TextInput
+          <SearchInput
+            boxStyle={{ flex: 0 }}
             style={styles.search}
-            placeholder="🔍 이름·회사명·지역으로 찾기"
+            placeholder="이름·회사명·지역으로 찾기"
             placeholderTextColor="#A9A6AF"
             value={query}
             onChangeText={setQuery}
@@ -540,7 +542,7 @@ export default function AlliancesPanel({ onIncoming }: { onIncoming?: (n: number
                         style={styles.chatBtn}
                         onPress={() => router.push({ pathname: '/chat', params: { with: item.id, name: item.name } })}
                       >
-                        <Text style={styles.chatBtnText}>💬 채팅</Text>
+                        <IconText name="chatbubble-outline" text="채팅" style={styles.chatBtnText} />
                       </TouchableOpacity>
                       <TouchableOpacity
                         style={[styles.rejectBtn, allianceProcessingId === alliance.id && styles.buttonDisabled]}
@@ -560,7 +562,7 @@ export default function AlliancesPanel({ onIncoming }: { onIncoming?: (n: number
                         onPress={() => router.push({ pathname: '/chat', params: { with: item.id, name: item.name } })}
                         accessibilityLabel="동맹 요청한 파트너와 채팅"
                       >
-                        <Text style={styles.chatBtnText}>💬 채팅</Text>
+                        <IconText name="chatbubble-outline" text="채팅" style={styles.chatBtnText} />
                       </TouchableOpacity>
                       <TouchableOpacity
                         style={[styles.approveBtn, allianceProcessingId === alliance.id && styles.buttonDisabled]}
@@ -590,7 +592,7 @@ export default function AlliancesPanel({ onIncoming }: { onIncoming?: (n: number
                           disabled={remindingId !== null}
                           accessibilityLabel="동맹 요청 다시 알리기"
                         >
-                          {remindingId === alliance.id ? <ActivityIndicator size="small" color="#5B21FF" /> : <Text style={styles.chatBtnText}>🔔 다시 알리기</Text>}
+                          {remindingId === alliance.id ? <ActivityIndicator size="small" color="#5B21FF" /> : <IconText name="notifications-outline" text="다시 알리기" style={styles.chatBtnText} />}
                         </TouchableOpacity>
                       )}
                       <TouchableOpacity
@@ -610,7 +612,7 @@ export default function AlliancesPanel({ onIncoming }: { onIncoming?: (n: number
                         onPress={() => router.push({ pathname: '/chat', params: { with: item.id, name: item.name } })}
                         accessibilityLabel="동맹 요청한 파트너와 채팅"
                       >
-                        <Text style={styles.chatBtnText}>💬 채팅</Text>
+                        <IconText name="chatbubble-outline" text="채팅" style={styles.chatBtnText} />
                       </TouchableOpacity>
                       <TouchableOpacity
                         style={[styles.rejectBtn, allianceProcessingId === alliance.id && styles.buttonDisabled]}
@@ -704,7 +706,7 @@ export default function AlliancesPanel({ onIncoming }: { onIncoming?: (n: number
                       onPress={() => { const t = selectedAlly; setSelectedAlly(null); router.push({ pathname: '/chat', params: { with: t.id, name: t.name } }); }}
                       accessibilityLabel="채팅으로 물어보기"
                     >
-                      <Text style={styles.reqChatText}>💬 먼저 채팅으로 물어보기</Text>
+                      <IconText name="chatbubble-outline" text="먼저 채팅으로 물어보기" style={styles.reqChatText} />
                     </TouchableOpacity>
                   </View>
                 );

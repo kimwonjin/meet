@@ -1,6 +1,7 @@
 // 회원 '잠시 쉬기': 마이 메뉴 줄(PauseMenuRow) · 안내 시트 · 홈 배너(PauseBanner)
 // 쉬는 중이면 홈 맨 위에 알리고 바로 다시 시작할 수 있게 한다 (막힌 흐름을 만들지 않는다)
 import React, { useCallback, useState } from 'react';
+import { MenuIcon } from '@/components/Icon';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import BottomSheet from './BottomSheet';
@@ -68,7 +69,7 @@ export function PauseMenuRow({ styles: m }: { styles: { menuItem: any; menuIcon:
   return (
     <>
       <TouchableOpacity style={m.menuItem} onPress={() => setOpen(true)} accessibilityLabel={paused ? '소개 쉬는 중' : '소개 잠시 쉬기'}>
-        <Text style={m.menuIcon}>{paused ? '⏸' : '🌿'}</Text>
+        <MenuIcon name={paused ? 'pause-circle-outline' : 'leaf-outline'} />
         <View style={m.menuContent}>
           <Text style={m.menuTitle}>소개 잠시 쉬기</Text>
           <Text style={[m.menuSub, paused && { color: '#5B21FF' }]}>{paused ? '쉬는 중 · 눌러서 다시 시작' : '소개받는 중'}</Text>

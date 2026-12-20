@@ -1,6 +1,7 @@
 // 회원 '원하는 상대' (선호 조건): 마이 메뉴 줄 + 고르는 시트
 // 칩을 누르기만 하면 되고, 고르지 않으면 '상관없어요'
 import React, { useCallback, useState } from 'react';
+import { MenuIcon } from '@/components/Icon';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import BottomSheet from './BottomSheet';
@@ -48,7 +49,7 @@ export function PrefsMenuRow({ styles: m }: { styles: { menuItem: any; menuIcon:
   return (
     <>
       <TouchableOpacity style={m.menuItem} onPress={() => { setDraft(state.prefs); setOpen(true); }} accessibilityLabel="원하는 상대">
-        <Text style={m.menuIcon}>💝</Text>
+        <MenuIcon name="heart-circle-outline" />
         <View style={m.menuContent}>
           <Text style={m.menuTitle}>원하는 상대</Text>
           <Text style={m.menuSub} numberOfLines={1}>{summary || '알려 주면 더 잘 맞는 분을 소개받아요'}</Text>

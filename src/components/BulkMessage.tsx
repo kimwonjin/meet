@@ -1,5 +1,6 @@
 // 파트너 회원 탭 '여러 회원에게 보내기' 줄 + 시트: 받을 회원 고르기 → 글 쓰기(자주 쓰는 문구 불러오기) → 보내기
 import React, { useEffect, useMemo, useState } from 'react';
+import { SearchInput } from '@/components/Icon';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import BottomSheet from './BottomSheet';
 import { useAuth } from '@/contexts/AuthContext';
@@ -130,7 +131,7 @@ function BulkMessageSheet({ visible, onClose, members }: { visible: boolean; onC
           </TouchableOpacity>
         </View>
         {members.length > 8 && (
-          <TextInput style={s.search} value={q} onChangeText={setQ} placeholder="🔍 이름으로 찾기" placeholderTextColor="#BAB7C0" accessibilityLabel="받을 회원 찾기" />
+          <SearchInput boxStyle={{ flex: 0 }} style={s.search} value={q} onChangeText={setQ} placeholder="이름으로 찾기" placeholderTextColor="#BAB7C0" accessibilityLabel="받을 회원 찾기" />
         )}
         <ScrollView style={{ maxHeight: 260 }} nestedScrollEnabled>
           {shown.map((m) => {

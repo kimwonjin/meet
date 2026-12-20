@@ -1,6 +1,7 @@
 // '의견 보내기': 마이 메뉴 줄 + 작성 시트 (모든 역할)
 // 운영자 현황 탭에서는 받은 의견 목록(FeedbackInbox)으로 본다
 import React, { useCallback, useEffect, useState } from 'react';
+import { MenuIcon } from '@/components/Icon';
 import { ActivityIndicator, Image, Linking, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import BottomSheet from './BottomSheet';
@@ -50,7 +51,7 @@ export function FeedbackMenuRow({ styles: m }: { styles: { menuItem: any; menuIc
   return (
     <>
       <TouchableOpacity style={m.menuItem} onPress={() => setOpen(true)} accessibilityLabel="의견 보내기">
-        <Text style={m.menuIcon}>💬</Text>
+        <MenuIcon name="chatbubble-ellipses-outline" />
         <View style={m.menuContent}>
           <Text style={m.menuTitle}>의견 보내기</Text>
           <Text style={m.menuSub}>불편한 점이나 바라는 점을 알려 주세요</Text>

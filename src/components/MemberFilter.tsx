@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { SearchInput } from '@/components/Icon';
 import { EXTRA_CONDITIONS, JOB_CATEGORIES, MemberDetail } from '@/lib/memberDetails';
 import { DISTRICTS } from '@/lib/regions';
 
@@ -75,7 +76,7 @@ export function useMemberFilter(details?: Map<string, MemberDetail>, districts?:
 
   // candidates: 지역 버튼을 만들 기준 회원들 (있는 지역만 보여준다)
   // withToggle=false: 필터 버튼은 renderToggle()로 다른 곳에 따로 놓는다
-  function render(candidates: FilterableMember[], withToggle = true, placeholder = '🔍 회원·파트너 이름으로 찾기') {
+  function render(candidates: FilterableMember[], withToggle = true, placeholder = '회원·파트너 이름으로 찾기') {
     // 동맹 관리 필터와 같은 모양: 고정된 8개 지역 + 회원 지역 중 목록에 없는 값
     const extra = [...new Set(candidates.map((m) => m.location).filter((l) => l && !REGIONS.includes(l)) as string[])].sort();
     const regionOptions = [...REGIONS, ...extra];
@@ -88,10 +89,9 @@ export function useMemberFilter(details?: Map<string, MemberDetail>, districts?:
       <View style={styles.box}>
         {/* 검색창 옆 '필터' 버튼 하나로 접어 두고, 누르면 조건이 펼쳐진다 */}
         <View style={styles.topRow}>
-          <TextInput
+          <SearchInput
             style={styles.search}
-            placeholder={placeholder}
-            placeholderTextColor="#A9A6AF"
+            placeholder={placeholder.replace(/^🔍\s*/, '')}
             value={query}
             onChangeText={setQuery}
           />

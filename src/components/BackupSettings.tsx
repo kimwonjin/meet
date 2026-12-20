@@ -1,5 +1,6 @@
 // 운영자 '전체 백업 내려받기' (설정 메뉴 줄 + 시트) · 현황 탭의 백업 알림 줄
 import React, { useCallback, useState } from 'react';
+import { MenuIcon } from '@/components/Icon';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import BottomSheet from './BottomSheet';
@@ -81,7 +82,7 @@ export function BackupMenuRow({ styles: m }: { styles: { menuItem: any; menuIcon
   return (
     <>
       <TouchableOpacity style={m.menuItem} onPress={() => setOpen(true)} accessibilityLabel="전체 백업 내려받기">
-        <Text style={m.menuIcon}>💾</Text>
+        <MenuIcon name="cloud-download-outline" />
         <View style={m.menuContent}>
           <Text style={m.menuTitle}>전체 백업 내려받기</Text>
           <Text style={[m.menuSub, due && { color: '#E5484D' }]}>{lastLabel(last)}{due ? ' · 받아 두세요' : ''}</Text>

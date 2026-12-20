@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import SkeletonScreen from '@/components/Skeleton';
+import { IconText, SearchInput } from '@/components/Icon';
 import { flipProps, useFlip } from '@/hooks/use-flip';
 import { useSlidingIndicator } from '@/hooks/use-sliding-indicator';
 import { feeText, isFreeFee } from '@/lib/fee';
@@ -645,7 +646,7 @@ export default function ConnectorsScreen() {
               ) : <View style={{ flex: 1 }} />}
               {memberFilter.renderToggle()}
             </View>
-            {memberFilter.render(tabMembers, false, tabStatus === 'ally' ? '🔍 회원·파트너 이름으로 찾기' : '🔍 이름·메모 내용으로 찾기')}
+            {memberFilter.render(tabMembers, false, tabStatus === 'ally' ? '회원·파트너 이름으로 찾기' : ' 이름·메모 내용으로 찾기')}
             {sortOn && (
               <View style={styles.sortRow}>
                 {([['recent', '최근 가입 순'], ['wait', '오래 기다린 순'], ['credit', '이용권 남은 순']] as const).map(([k, label]) => (
@@ -668,14 +669,14 @@ export default function ConnectorsScreen() {
                   <>
                     <Text style={styles.emptyInviteS}>먼저 파트너 소개를 써 주세요.{'\n'}회원이 보고 가입을 정하는 글이에요.</Text>
                     <TouchableOpacity style={styles.emptyInviteBtn} onPress={() => router.push({ pathname: '/profile', params: { open: 'career' } })} accessibilityLabel="파트너 소개 쓰기">
-                      <Text style={styles.emptyInviteBtnT}>✍️ 파트너 소개 쓰기</Text>
+                      <IconText name="create-outline" text="파트너 소개 쓰기" style={styles.emptyInviteBtnT} />
                     </TouchableOpacity>
                   </>
                 ) : (
                   <>
                     <Text style={styles.emptyInviteS}>홍보를 통해 회원을 모집해 보아요.{'\n'}초대 링크로 가입하면 나에게 바로 연결돼요.</Text>
                     <TouchableOpacity style={styles.emptyInviteBtn} onPress={() => setShowInvite(true)} accessibilityLabel="초대장 보내기">
-                      <Text style={styles.emptyInviteBtnT}>💌 초대장 보내기</Text>
+                      <IconText name="mail-outline" text="초대장 보내기" style={styles.emptyInviteBtnT} />
                     </TouchableOpacity>
                   </>
                 )}
@@ -742,14 +743,14 @@ export default function ConnectorsScreen() {
                       onPress={() => router.push({ pathname: '/matching', params: { pick: item.id, pickFrom: item.ally_connector_id } })}
                       accessibilityLabel={`${item.name} 회원으로 매칭 제안`}
                     >
-                      <Text style={styles.allyProposeBtnText}>💞 매칭 제안</Text>
+                      <IconText name="heart-outline" text="매칭 제안" style={styles.allyProposeBtnText} />
                     </TouchableOpacity>
                     <TouchableOpacity
                       style={styles.chatShortcutBtn}
                       onPress={() => router.push({ pathname: '/chat', params: { with: item.ally_connector_id, name: item.ally_connector_name } })}
                       accessibilityLabel={`${item.ally_connector_name} 파트너와 채팅`}
                     >
-                      <Text style={styles.chatShortcutBtnText}>💬 파트너 채팅</Text>
+                      <IconText name="chatbubble-outline" text="파트너 채팅" style={styles.chatShortcutBtnText} />
                     </TouchableOpacity>
                   </View>
                 )}
@@ -761,7 +762,7 @@ export default function ConnectorsScreen() {
                       style={styles.chatShortcutBtn}
                       onPress={() => router.push({ pathname: '/chat', params: { with: item.id, name: item.business_name } })}
                     >
-                      <Text style={styles.chatShortcutBtnText}>💬 채팅</Text>
+                      <IconText name="chatbubble-outline" text="채팅" style={styles.chatShortcutBtnText} />
                     </TouchableOpacity>
                   </View>
                 )}
@@ -813,7 +814,7 @@ export default function ConnectorsScreen() {
                       }}
                       accessibilityLabel="담당 파트너와 채팅"
                     >
-                      <Text style={styles.allyChatBtnText}>💬 담당 파트너({selectedConnector.ally_connector_name})와 채팅</Text>
+                      <IconText name="chatbubble-outline" text={`담당 파트너(${selectedConnector.ally_connector_name})와 채팅`} style={styles.allyChatBtnText} />
                     </TouchableOpacity>
                   )}
                   {tabStatus === 'approved' && freeGiven && (
@@ -932,9 +933,9 @@ export default function ConnectorsScreen() {
         </View>
         <View style={styles.pfTop}>
           <View style={[styles.searchBar, { flex: 1 }]}>
-            <TextInput
+            <SearchInput
               style={styles.searchInput}
-              placeholder="🔍 회사명, 지역, 서비스로 찾기"
+              placeholder="회사명, 지역, 서비스로 찾기"
               placeholderTextColor="#98959E"
               value={search}
               onChangeText={setSearch}
@@ -1175,7 +1176,7 @@ export default function ConnectorsScreen() {
                             router.push({ pathname: '/chat', params: { with: selectedConnector.id, name: selectedConnector.business_name } });
                           }}
                         >
-                          <Text style={styles.chatShortcutBtnWideText}>💬 채팅하기</Text>
+                          <IconText name="chatbubble-outline" text="채팅하기" style={styles.chatShortcutBtnWideText} />
                         </TouchableOpacity>
 
                         {!buyFirst && purchaseBlock}
@@ -1190,7 +1191,7 @@ export default function ConnectorsScreen() {
                             router.push({ pathname: '/chat', params: { with: selectedConnector.id, name: selectedConnector.business_name } });
                           }}
                         >
-                          <Text style={styles.chatShortcutBtnWideText}>💬 궁금한 점 채팅으로 물어보기</Text>
+                          <IconText name="chatbubble-outline" text="궁금한 점 채팅으로 물어보기" style={styles.chatShortcutBtnWideText} />
                         </TouchableOpacity>
                       </View>
                     )}

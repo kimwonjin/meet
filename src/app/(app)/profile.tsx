@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { BackupMenuRow } from '@/components/BackupSettings';
+import { MenuIcon } from '@/components/Icon';
 import { MEET_INTENTS, fetchMeetIntent, saveMeetIntent } from '@/lib/meetIntent';
 import { feeText, isFreeFee } from '@/lib/fee';
 import { PushMenuRow } from '@/components/PushSettings';
@@ -1067,7 +1068,7 @@ export default function ProfileScreen() {
           <Text style={styles.menuGroup}>내 정보</Text>
           <View style={styles.menuCard}><View style={styles.menuCardInner}>
           <TouchableOpacity style={styles.menuItem} onPress={() => setShowProfileModal(true)}>
-            <Text style={styles.menuIcon}>📋</Text>
+            <MenuIcon name="document-text-outline" />
             <View style={styles.menuContent}>
               <Text style={styles.menuTitle}>내 프로필</Text>
               <Text style={styles.menuSub}>개인 정보 관리</Text>
@@ -1076,7 +1077,7 @@ export default function ProfileScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.menuItem} onPress={() => setShowCreditsModal(true)}>
-            <Text style={styles.menuIcon}>💳</Text>
+            <MenuIcon name="card-outline" />
             <View style={styles.menuContent}>
               <Text style={styles.menuTitle}>이용권/결제</Text>
               <Text style={styles.menuSub}>충전, 이용권, 환불</Text>
@@ -1096,7 +1097,7 @@ export default function ProfileScreen() {
           <PushMenuRow styles={styles} />
           <FeedbackMenuRow styles={styles} />
           <TouchableOpacity style={styles.menuItem} onPress={() => setShowConnectorModal(true)}>
-            <Text style={styles.menuIcon}>💼</Text>
+            <MenuIcon name="briefcase-outline" />
             <View style={styles.menuContent}>
               <Text style={styles.menuTitle}>매칭 파트너</Text>
               <Text style={styles.menuSub}>우리 모임 친구들을 소개해 주세요</Text>
@@ -1118,7 +1119,7 @@ export default function ProfileScreen() {
           <View style={styles.menuCard}><View style={styles.menuCardInner}>
           {/* 새 기능: 회원을 늘리는 가장 빠른 방법이라 맨 위에 강조해서 둔다 */}
           <TouchableOpacity style={[styles.menuItem, styles.inviteItem]} onPress={() => setShowInvite(true)}>
-            <Text style={styles.menuIcon}>📣</Text>
+            <MenuIcon name="megaphone-outline" />
             <View style={styles.menuContent}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Text style={styles.menuTitle}>광고하기</Text>
@@ -1130,7 +1131,7 @@ export default function ProfileScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.menuItem} onPress={() => setShowStoreModal(true)}>
-            <Text style={styles.menuIcon}>🏪</Text>
+            <MenuIcon name="storefront-outline" />
             <View style={styles.menuContent}>
               <Text style={styles.menuTitle}>파트너 소개</Text>
               <Text style={styles.menuSub}>회원에게 보이는 소개 글·비용·지역</Text>
@@ -1142,7 +1143,7 @@ export default function ProfileScreen() {
           <Text style={styles.menuGroup}>수익·정산</Text>
           <View style={styles.menuCard}><View style={styles.menuCardInner}>
           <TouchableOpacity style={styles.menuItem} onPress={() => setShowSettlementsModal(true)}>
-            <Text style={styles.menuIcon}>💰</Text>
+            <MenuIcon name="cash-outline" />
             <View style={styles.menuContent}>
               <Text style={styles.menuTitle}>정산</Text>
               <Text style={styles.menuSub}>이용권 사용 및 지급 내역</Text>
@@ -1151,7 +1152,7 @@ export default function ProfileScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.menuItem} onPress={() => setShowReport(true)} accessibilityLabel="월간 리포트">
-            <Text style={styles.menuIcon}>📊</Text>
+            <MenuIcon name="bar-chart-outline" />
             <View style={styles.menuContent}>
               <Text style={styles.menuTitle}>월간 리포트</Text>
               <Text style={styles.menuSub}>이번 달 소개·만남·정산을 한눈에</Text>
@@ -1160,7 +1161,7 @@ export default function ProfileScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.menuItem} onPress={() => setShowBankModal(true)}>
-            <Text style={styles.menuIcon}>🏦</Text>
+            <MenuIcon name="wallet-outline" />
             <View style={styles.menuContent}>
               <Text style={styles.menuTitle}>계좌 정보</Text>
               <Text style={styles.menuSub}>출금 계좌 관리</Text>
@@ -1179,7 +1180,7 @@ export default function ProfileScreen() {
               fetchConnectorReviews(user.id).then(setMyReviews);
             }}
           >
-            <Text style={styles.menuIcon}>💬</Text>
+            <MenuIcon name="chatbox-ellipses-outline" />
             <View style={styles.menuContent}>
               <Text style={styles.menuTitle}>받은 후기</Text>
               <Text style={styles.menuSub}>회원들이 남긴 별점과 한마디</Text>
@@ -1188,7 +1189,7 @@ export default function ProfileScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.menuItem} onPress={() => setShowCreditScoreModal(true)}>
-            <Text style={styles.menuIcon}>⭐</Text>
+            <MenuIcon name="star-outline" />
             <View style={styles.menuContent}>
               <Text style={styles.menuTitle}>신뢰지표</Text>
               <Text style={styles.menuSub}>등급 및 신뢰 점수</Text>
@@ -1197,7 +1198,7 @@ export default function ProfileScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.menuItem} onPress={() => router.push({ pathname: '/matching', params: { view: 'ally' } })}>
-            <Text style={styles.menuIcon}>🤝</Text>
+            <MenuIcon name="people-circle-outline" />
             <View style={styles.menuContent}>
               <Text style={styles.menuTitle}>동맹 관리</Text>
               <Text style={styles.menuSub}>매칭 › 동맹으로 이동해요</Text>
@@ -1212,7 +1213,7 @@ export default function ProfileScreen() {
           <PushMenuRow styles={styles} />
           <FeedbackMenuRow styles={styles} />
           <TouchableOpacity style={styles.menuItem} onPress={() => setShowSwitchSheet(true)}>
-            <Text style={styles.menuIcon}>🔄</Text>
+            <MenuIcon name="swap-horizontal-outline" />
             <View style={styles.menuContent}>
               <Text style={styles.menuTitle}>역할 전환</Text>
               <Text style={styles.menuSub}>회원 화면으로 이동</Text>
@@ -1231,7 +1232,7 @@ export default function ProfileScreen() {
         <View style={user?.role === 'operator' ? styles.menuCard : undefined}><View style={user?.role === 'operator' ? styles.menuCardInner : undefined}>
         {user?.role === 'operator' && (
           <TouchableOpacity style={styles.menuItem} onPress={() => setShowBusiness(true)}>
-            <Text style={styles.menuIcon}>🏢</Text>
+            <MenuIcon name="business-outline" />
             <View style={styles.menuContent}>
               <Text style={styles.menuTitle}>사업자 정보</Text>
               <Text style={styles.menuSub}>화면 하단·약관 표시, 결혼중개업 신고번호</Text>
@@ -1241,7 +1242,7 @@ export default function ProfileScreen() {
         )}
         {user?.role === 'operator' && (
           <TouchableOpacity style={styles.menuItem} onPress={() => setShowWatermark(true)}>
-            <Text style={styles.menuIcon}>🔍</Text>
+            <MenuIcon name="search-outline" />
             <View style={styles.menuContent}>
               <Text style={styles.menuTitle}>워터마크 번호로 회원 찾기</Text>
               <Text style={styles.menuSub}>캡처된 사진이 누구 화면인지 확인</Text>

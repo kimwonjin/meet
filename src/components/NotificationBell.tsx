@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { Icon } from '@/components/Icon';
 import BottomSheet from './BottomSheet';
 import { useRouter } from 'expo-router';
 import { useFocusPolling } from '@/hooks/use-focus-polling';
@@ -51,7 +52,7 @@ export default function NotificationBell() {
   return (
     <>
       <TouchableOpacity style={styles.bellBtn} onPress={openCenter} accessibilityLabel={unreadCount > 0 ? `알림 ${unreadCount}개` : "알림"}>
-        <Text style={styles.bellIcon}>🔔</Text>
+        <Icon name="notifications-outline" size={24} color="#322F38" />
         {unreadCount > 0 && (
           <View style={styles.badge}>
             <Text style={styles.badgeText}>{unreadCount > 99 ? '99+' : unreadCount}</Text>

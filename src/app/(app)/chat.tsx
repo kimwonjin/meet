@@ -1,5 +1,6 @@
 import { isAppHidden } from '@/lib/visibility';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { Icon } from '@/components/Icon';
 import { Removable, useUndoRemove } from '@/hooks/use-undo-remove';
 import { APP_MAX_WIDTH } from '@/lib/layout';
 import SkeletonScreen from '@/components/Skeleton';
@@ -325,7 +326,7 @@ export default function ChatScreen() {
         renderItem={({ item }) => (
           <TouchableOpacity style={styles.threadRow} onPress={() => openThreadWith(item.otherId, item.otherName)}>
             <View style={styles.avatar}>
-              <Text style={styles.avatarText}>👤</Text>
+              <Icon name="person" size={22} color="#C9BCF5" />
             </View>
             <View style={styles.threadInfo}>
               <View style={styles.threadTopRow}>

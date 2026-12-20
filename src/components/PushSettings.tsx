@@ -1,6 +1,7 @@
 // 휴대폰 알림: 홈 안내 카드(PushPrompt) · 마이 메뉴 줄(PushMenuRow) · 상태별 안내 시트(PushSheet)
 // 서버 준비 전(SQL 실행 전)이거나 지원하지 않는 환경이면 아무것도 보이지 않는다
 import React, { useCallback, useEffect, useState } from 'react';
+import { MenuIcon } from '@/components/Icon';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Clipboard from 'expo-clipboard';
@@ -218,7 +219,7 @@ export function PushMenuRow({ styles: m }: { styles: { menuItem: any; menuIcon: 
   return (
     <>
       <TouchableOpacity style={m.menuItem} onPress={() => setOpen(true)} accessibilityLabel={`휴대폰 알림 ${STATUS[state]}`}>
-        <Text style={m.menuIcon}>🔔</Text>
+        <MenuIcon name="notifications-outline" />
         <View style={m.menuContent}>
           <Text style={m.menuTitle}>휴대폰 알림</Text>
           <Text style={[m.menuSub, state === 'on' && { color: '#5B21FF' }]}>{STATUS[state]}</Text>

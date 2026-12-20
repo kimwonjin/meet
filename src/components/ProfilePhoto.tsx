@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { Icon } from './Icon';
 import { Image } from 'expo-image';
 import { shownPhotos } from '@/lib/photos';
 import ProtectedPhoto from './ProtectedPhoto';
@@ -13,7 +14,7 @@ export function Avatar({ photoUrls, size = 44, blur = false }: { photoUrls?: str
     <Image source={{ uri: url }} style={[styles.avatar, box]} contentFit="cover" blurRadius={blur ? Math.max(12, size / 2) : 0} />
   ) : (
     <View style={[styles.avatar, styles.placeholder, box]}>
-      <Text style={{ fontSize: size * 0.45 }}>👤</Text>
+      <Icon name="person" size={size * 0.5} color="#C9BCF5" />
     </View>
   );
 }

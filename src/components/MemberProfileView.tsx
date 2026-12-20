@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Icon } from '@/components/Icon';
 import { fetchMeetIntent } from '@/lib/meetIntent';
 import ProtectedPhoto from './ProtectedPhoto';
 import { shownPhotos } from '@/lib/photos';
@@ -137,7 +138,7 @@ export default function MemberProfileView({ member, showBirthDate = false, verif
           <ProtectedPhoto uri={main} style={styles.mainPhoto} />
         ) : (
           <View style={[styles.mainPhoto, styles.noPhoto]}>
-            <Text style={styles.noPhotoIcon}>👤</Text>
+            <Icon name="person" size={56} color="#C9BCF5" />
             <Text style={styles.noPhotoText}>사진 없음</Text>
           </View>
         )}
