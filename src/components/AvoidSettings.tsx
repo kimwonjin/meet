@@ -3,6 +3,7 @@
 // - 피할 사람 전화번호 등록 (안드로이드 크롬은 연락처에서 고르기 지원)
 // 상대는 내가 피하기에 넣었는지 알 수 없다
 import React, { useCallback, useState } from 'react';
+import { Removable, useUndoRemove } from '@/hooks/use-undo-remove';
 import { ActivityIndicator, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import BottomSheet from './BottomSheet';
@@ -29,6 +30,8 @@ export function AvoidMenuRow({ styles: m }: { styles: { menuItem: any; menuIcon:
     if (!user || user.role !== 'hopeful') return;
     getAvoidState(user.id).then(setState).catch(() => {});
   }, [user?.id, user?.role]);
+  // 빼기: 눈앞에서 사라지고 5초 안에 되돌릴 수 있다 (실제 삭제는 그 뒤)
+  const undoRemove = useUndoRemove(async (hash) => (user ? removeAvoidContact(user.id, hash) : false), () => load());
   useFocusEffect(load);
 
   if (!state?.available || !user) return null;
@@ -125,12 +128,14 @@ export function AvoidMenuRow({ styles: m }: { styles: { menuItem: any; menuIcon:
           {state.contacts.length > 0 && (
             <View style={s.list}>
               {state.contacts.map((c) => (
-                <View key={c.phone_hash} style={s.item}>
-                  <Text style={s.itemT}>{c.label || '저장된 번호'}</Text>
-                  <TouchableOpacity onPress={async () => { if (await removeAvoidContact(user.id, c.phone_hash)) load(); }} accessibilityLabel={`${c.label} 빼기`} hitSlop={8}>
-                    <Text style={s.remove}>빼기</Text>
-                  </TouchableOpacity>
-                </View>
+                <Removable key={c.phone_hash} gone={undoRemove.isHidden(c.phone_hash)}>
+                  <View style={s.item}>
+                    <Text style={s.itemT}>{c.label || '저장된 번호'}</Text>
+                    <TouchableOpacity onPress={() => undoRemove.remove(c.phone_hash, `${c.label || '번호'}를 뺐어요`)} accessibilityLabel={`${c.label} 빼기`} hitSlop={8}>
+                      <Text style={s.remove}>빼기</Text>
+                    </TouchableOpacity>
+                  </View>
+                </Removable>
               ))}
             </View>
           )}

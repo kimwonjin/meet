@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import SkeletonScreen from '@/components/Skeleton';
+import { flipProps, useFlip } from '@/hooks/use-flip';
 import { useSlidingIndicator } from '@/hooks/use-sliding-indicator';
 import { feeText, isFreeFee } from '@/lib/fee';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
@@ -112,6 +113,8 @@ export default function ConnectorsScreen() {
   );
   // 내 회원 정렬: 최근 가입 순(기본) · 오래 기다린 순 · 이용권 남은 순
   const [memberSort, setMemberSort] = useState<'recent' | 'wait' | 'credit'>('recent');
+  // 정렬을 바꾸면 회원 카드가 새 자리로 움직인다
+  useFlip('members', memberSort);
   const [lastIntro, setLastIntro] = useState<Map<string, string>>(new Map());
   // 내가 쓴 회원 메모 (회원 탭 검색창에서 메모 내용으로도 찾는다)
   const [myNotes, setMyNotes] = useState<Map<string, string>>(new Map());
@@ -688,7 +691,7 @@ export default function ConnectorsScreen() {
             data={displayRequests}
             keyExtractor={(item, index) => item.request_id || `${item.id}-${index}`}
             renderItem={({ item }) => (
-              <View style={styles.card}>
+              <View style={styles.card} {...flipProps('members', item.request_id || item.id)}>
                 <TouchableOpacity style={{flex: 1}} onPress={() => setSelectedConnector(item)} activeOpacity={0.7}>
                   <View style={styles.connTop}>
                     <Avatar photoUrls={item.photo_urls} size={44} />

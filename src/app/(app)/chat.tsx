@@ -1,5 +1,6 @@
 import { isAppHidden } from '@/lib/visibility';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { Removable, useUndoRemove } from '@/hooks/use-undo-remove';
 import { APP_MAX_WIDTH } from '@/lib/layout';
 import SkeletonScreen from '@/components/Skeleton';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
@@ -63,6 +64,10 @@ export default function ChatScreen() {
     loadPhrases(user.id, user.name, isPartner, phraseKind).then(setPhrases);
   }, [phrasesOpen, phrases]);
   function updatePhrases(next: string[]) { setPhrases(next); if (user) savePhrases(user.id, next, phraseKind); }
+  // 문구 빼기: 바로 사라지고 5초 안에 되돌릴 수 있다
+  const phrasesRef = useRef(phrases);
+  phrasesRef.current = phrases;
+  const phraseUndo = useUndoRemove(async (t) => { updatePhrases((phrasesRef.current || []).filter((x) => x !== t)); });
   const [sending, setSending] = useState(false);
   const messageListRef = useRef<FlatList>(null);
 
@@ -478,15 +483,17 @@ export default function ChatScreen() {
                   style={{ maxHeight: 200 }}
                   keyboardShouldPersistTaps="handled"
                   ListEmptyComponent={<Text style={styles.phraseEmpty}>저장한 문구가 없어요</Text>}
-                  renderItem={({ item, index }) => (
+                  renderItem={({ item }) => (
+                    <Removable gone={phraseUndo.isHidden(item)}>
                     <View style={styles.phraseRow}>
                       <TouchableOpacity style={{ flex: 1 }} onPress={() => { setMessageInput(item); setPhrasesOpen(false); }} accessibilityLabel={`문구 넣기 ${item}`}>
                         <Text style={styles.phraseText} numberOfLines={2}>{item}</Text>
                       </TouchableOpacity>
-                      <TouchableOpacity onPress={() => updatePhrases(phrases.filter((_, i) => i !== index))} accessibilityLabel={`문구 빼기 ${item}`} hitSlop={8}>
+                      <TouchableOpacity onPress={() => phraseUndo.remove(item, '문구를 뺐어요')} accessibilityLabel={`문구 빼기 ${item}`} hitSlop={8}>
                         <Text style={styles.phraseDel}>빼기</Text>
                       </TouchableOpacity>
                     </View>
+                    </Removable>
                   )}
                 />
               )}

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   KeyboardAvoidingView,
@@ -31,50 +31,68 @@ interface BottomSheetProps {
 // 되돌릴 수 없는 액션 확인(삭제·탈퇴 등)이 아니면 모달 대신 이 컴포넌트를 쓴다.
 export default function BottomSheet({ visible, onClose, title, children, footer, grow = false }: BottomSheetProps) {
   const insets = useSafeAreaInsets();
-  // grow: 연 순간의 터치 위치 → 시트 자리까지 커지며 이동
-  const v = useRef(new Animated.Value(1)).current;
+  // p: 0 = 닫힘, 1 = 열림. 열리는 중에 닫으면 그 자리에서 바로 되돌아간다 (같은 값을 반대로 움직이므로)
+  const p = useRef(new Animated.Value(0)).current;
+  const [mounted, setMounted] = useState(visible);
+  const sheetH = useRef(600);
+  // grow: 연 순간의 터치 위치 → 시트 자리까지 커지며 이동 (닫을 때는 그 자리로 줄어들며 돌아감)
   const tapRef = useRef<{ x: number; y: number } | null>(null);
-  const offset = useRef({ dx: 0, dy: 0 });
-  const startedRef = useRef(false);
+  const measuredRef = useRef(false);
   const dx = useRef(new Animated.Value(0)).current;
   const dy = useRef(new Animated.Value(0)).current;
+  const spring = (to: number, done?: () => void) =>
+    Animated.spring(p, { toValue: to, useNativeDriver: false, speed: to ? 14 : 22, bounciness: to ? 5 : 0 }).start(({ finished }) => { if (finished) done?.(); });
+
   useEffect(() => {
-    if (!grow) return;
     if (visible) {
-      tapRef.current = recentTap();
-      startedRef.current = false;
-      v.setValue(tapRef.current ? 0 : 1);
+      if (!mounted) {
+        // 새로 열 때만 위치를 다시 잡는다 (닫히던 중에 다시 열면 그 자리에서 이어서 열림)
+        tapRef.current = grow ? recentTap() : null;
+        measuredRef.current = false;
+        p.setValue(0);
+        setMounted(true);
+      } else {
+        spring(1);
+      }
+    } else if (mounted) {
+      spring(0, () => setMounted(false));
     }
-  }, [visible, grow]);
+  }, [visible]);
+
   const onSheetLayout = (e: LayoutChangeEvent) => {
-    if (!grow || startedRef.current || !tapRef.current) return;
-    startedRef.current = true;
     const { x, y, width, height } = e.nativeEvent.layout;
-    offset.current = { dx: tapRef.current.x - (x + width / 2), dy: tapRef.current.y - (y + height / 2) };
-    dx.setValue(offset.current.dx);
-    dy.setValue(offset.current.dy);
-    Animated.spring(v, { toValue: 1, useNativeDriver: false, speed: 14, bounciness: 6 }).start();
+    sheetH.current = height || 600;
+    if (measuredRef.current) return;
+    measuredRef.current = true;
+    if (grow && tapRef.current) {
+      dx.setValue(tapRef.current.x - (x + width / 2));
+      dy.setValue(tapRef.current.y - (y + height / 2));
+    }
+    if (visible) spring(1);
   };
-  const growStyle = grow
+
+  const inv = p.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
+  const sheetStyle = grow && tapRef.current
     ? {
-        opacity: v.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0, 1, 1] }),
+        opacity: p.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0, 1, 1] }),
         transform: [
-          { translateX: Animated.multiply(dx, v.interpolate({ inputRange: [0, 1], outputRange: [1, 0] })) },
-          { translateY: Animated.multiply(dy, v.interpolate({ inputRange: [0, 1], outputRange: [1, 0] })) },
-          { scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }) },
+          { translateX: Animated.multiply(dx, inv) },
+          { translateY: Animated.multiply(dy, inv) },
+          { scale: p.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }) },
         ],
       }
-    : null;
+    : { transform: [{ translateY: Animated.multiply(inv, sheetH.current) }] };
 
   return (
-    <Modal visible={visible} transparent animationType={grow ? 'fade' : 'slide'} onRequestClose={onClose}>
+    <Modal visible={mounted} transparent animationType="none" onRequestClose={onClose}>
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <View style={styles.backdrop}>
+          <Animated.View style={[StyleSheet.absoluteFill, styles.dim, { opacity: p.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: 'clamp' }) }]} />
           <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="닫기" />
-          <Animated.View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }, growStyle]} onLayout={onSheetLayout}>
+          <Animated.View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }, sheetStyle]} onLayout={onSheetLayout}>
             <View style={styles.handle} />
             <View style={styles.header}>
               <Text style={styles.title} numberOfLines={1}>{title}</Text>
@@ -105,8 +123,9 @@ const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
   },
+  // 어두운 배경은 시트와 함께 서서히 (닫히는 중에도 같이 옅어진다)
+  dim: { backgroundColor: 'rgba(0, 0, 0, 0.4)' },
   sheet: {
     maxHeight: '90%',
     width: '100%',

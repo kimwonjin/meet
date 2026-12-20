@@ -19,7 +19,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import BusinessSettingsSheet from '@/components/BusinessSettingsSheet';
 import WatermarkLookupSheet from '@/components/WatermarkLookupSheet';
 import BusinessInfo from '@/components/BusinessInfo';
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView, SafeAreaView, ActivityIndicator } from 'react-native';
+import { Animated, View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView, SafeAreaView, ActivityIndicator } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { partnerIntro, CLEARED_SERVICE_DESCRIPTION } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
@@ -105,6 +105,16 @@ export default function ProfileScreen() {
   const [wizardStep, setWizardStep] = useState<number | null>(null);
   // 단계별 입력 중에 닫아도 다시 열면 이어서 하도록 (저장하면 지운다)
   const wizardDraftRef = useRef<{ step: number; data: any } | null>(null);
+  // 단계 넘김 방향: 앞으로 가면 +1(오른쪽에서 들어옴), 뒤로 가면 -1(왼쪽에서 들어옴)에서 0으로
+  const stepAnim = useRef(new Animated.Value(0)).current;
+  const prevStepRef = useRef<number | null>(null);
+  useEffect(() => {
+    const prev = prevStepRef.current;
+    prevStepRef.current = wizardStep;
+    if (wizardStep === null || prev === null || prev === wizardStep) return;
+    stepAnim.setValue(wizardStep > prev ? 1 : -1);
+    Animated.spring(stepAnim, { toValue: 0, useNativeDriver: false, speed: 18, bounciness: 3 }).start();
+  }, [wizardStep]);
   // 파트너 신청서 단계 (0 소개 → 1 모임 이름 → 2 약관)
   const [applyStep, setApplyStep] = useState(0);
   const applying = showConnectorModal && (connectorApplicationStatus === null || connectorApplicationStatus === 'rejected');
@@ -1437,9 +1447,12 @@ export default function ProfileScreen() {
               <View style={styles.wizardProgress}>
                 {steps.map((_, i) => <View key={i} style={[styles.wizardDot, i <= wizardStep && styles.wizardDotOn]} />)}
               </View>
-              <Text style={styles.wizardTitle}>{st.title}</Text>
-              {!!st.sub && <Text style={styles.wizardSub}>{st.sub}</Text>}
-              <View style={{ marginTop: 16 }}>{st.body}</View>
+              {/* 다음 단계는 오른쪽에서, 이전 단계는 왼쪽에서 들어온다 */}
+              <Animated.View style={{ opacity: stepAnim.interpolate({ inputRange: [-1, 0, 1], outputRange: [0, 1, 0] }), transform: [{ translateX: stepAnim.interpolate({ inputRange: [-1, 1], outputRange: [-48, 48] }) }] }}>
+                <Text style={styles.wizardTitle}>{st.title}</Text>
+                {!!st.sub && <Text style={styles.wizardSub}>{st.sub}</Text>}
+                <View style={{ marginTop: 16 }}>{st.body}</View>
+              </Animated.View>
             </View>
           );
         })()}

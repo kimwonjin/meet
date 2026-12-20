@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+import '@/lib/magnet';
+import '@/lib/tapOrigin';
 import { DefaultTheme, ThemeProvider } from 'expo-router';
 import { registerServiceWorker } from '@/lib/push';
 import type { ErrorBoundaryProps } from 'expo-router';

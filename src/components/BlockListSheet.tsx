@@ -4,6 +4,7 @@ import BottomSheet from './BottomSheet';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { fetchMyBlocks, unblockUser } from '@/lib/safety';
+import { Removable, useUndoRemove } from '@/hooks/use-undo-remove';
 
 // 마이 › 차단 목록: 내가 차단한 사람을 보고 풀 수 있다
 export default function BlockListSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
@@ -18,17 +19,14 @@ export default function BlockListSheet({ visible, onClose }: { visible: boolean;
     fetchMyBlocks(user.id).then(setItems);
   }, [visible, user?.id]);
 
-  async function unblock(id: string, name: string) {
-    if (!user || busyId) return;
-    setBusyId(id);
-    const ok = await unblockUser(user.id, id);
-    setBusyId(null);
-    if (!ok) {
-      toast.show('차단을 풀지 못했어요. 잠시 후 다시 시도해주세요', 'error');
-      return;
-    }
-    setItems((list) => (list || []).filter((x) => x.id !== id));
-    toast.show(`${name}님 차단을 풀었어요`, 'success');
+  // 차단 해제: 목록에서 바로 사라지고 5초 안에 되돌릴 수 있다 (실제 해제는 그 뒤)
+  const undoRemove = useUndoRemove(
+    async (id) => (user ? unblockUser(user.id, id) : false),
+    () => { if (user) fetchMyBlocks(user.id).then(setItems); },
+  );
+  function unblock(id: string, name: string) {
+    if (!user) return;
+    undoRemove.remove(id, `${name}님 차단을 풀었어요`);
   }
 
   return (
@@ -39,7 +37,8 @@ export default function BlockListSheet({ visible, onClose }: { visible: boolean;
         <Text style={styles.empty}>차단한 사람이 없어요</Text>
       ) : (
         items.map((b) => (
-          <View key={b.id} style={styles.row}>
+          <Removable key={b.id} gone={undoRemove.isHidden(b.id)}>
+          <View style={styles.row}>
             <View style={{ flex: 1 }}>
               <Text style={styles.name}>{b.name}</Text>
               <Text style={styles.date}>{new Date(b.created_at).toLocaleDateString('ko-KR')}</Text>
@@ -48,6 +47,7 @@ export default function BlockListSheet({ visible, onClose }: { visible: boolean;
               {busyId === b.id ? <ActivityIndicator size="small" color="#5B21FF" /> : <Text style={styles.btnText}>차단 해제</Text>}
             </TouchableOpacity>
           </View>
+          </Removable>
         ))
       )}
     </BottomSheet>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import SkeletonScreen from '@/components/Skeleton';
+import { flipProps, useFlip } from '@/hooks/use-flip';
 import { useSlidingIndicator } from '@/hooks/use-sliding-indicator';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import {
@@ -151,6 +152,9 @@ export default function MatchingScreen() {
   // 매칭내역에서 두 회원 프로필 보기 (동의 전 확인용)
   const [viewMember, setViewMember] = useState<{ member: any; partner?: string } | null>(null);
   const [selectedForMatch, setSelectedForMatch] = useState<{ id: string; connectorId: string }[]>([]);
+  // 첫 회원을 고르면 후보 순서가 바뀐다 (맞는 회원 먼저) → 각 회원이 새 자리로 움직이게
+  const firstPick = selectedForMatch[0]?.id ?? '';
+  useFlip('cand', firstPick);
   const [proposing, setProposing] = useState(false);
   // 매칭 제안과 함께 두 회원에게 보내는 파트너 한마디 (선택)
   const [proposeNote, setProposeNote] = useState('');
@@ -1004,7 +1008,7 @@ export default function MatchingScreen() {
           const fit = busy ? null : prefFit(m.id);
           const summary = memberSummary(m, districtMap.get(m.id));
           return (
-            <View key={m.id} style={[styles.memberRow, isSelected && styles.memberRowSelected, busy && styles.memberRowBusy]}>
+            <View key={m.id} style={[styles.memberRow, isSelected && styles.memberRowSelected, busy && styles.memberRowBusy]} {...flipProps('cand', `${connectorId}-${m.id}`)}>
               <TouchableOpacity onPress={() => setPreviewMember({ member: m, connectorId })} accessibilityLabel={`${m.name} 프로필 보기`}>
                 <Avatar photoUrls={m.photo_urls} size={48} />
               </TouchableOpacity>
