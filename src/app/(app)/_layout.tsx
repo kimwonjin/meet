@@ -13,6 +13,11 @@ import { useToast } from '@/contexts/ToastContext';
 
 // 탭바 활성 색은 앱 강조색 하나로 통일
 // 탭바 활성 색과 안 읽음 배지 색은 앱 강조색 하나로 통일
+// 탭 아이콘: 평소엔 가는 선, 선택한 탭만 꽉 찬 모양 (지금 위치가 한눈에 보이게)
+function TabIcon({ name, focused, color, size = 24 }: { name: string; focused: boolean; color: import("react-native").ColorValue; size?: number }) {
+  return <Ionicons name={(focused ? name : `${name}-outline`) as any} size={size} color={color} />;
+}
+
 const TAB_OPTIONS = { headerShown: false, tabBarActiveTintColor: '#5B21FF', tabBarBadgeStyle: { backgroundColor: '#5B21FF', color: '#fff' } };
 
 export default function AppLayout() {
@@ -109,7 +114,7 @@ export default function AppLayout() {
           name="settlements"
           options={{
             tabBarLabel: '정산관리',
-            tabBarIcon: ({ color }) => <Ionicons name="cash" size={24} color={color} />,
+            tabBarIcon: ({ color, focused }) => <TabIcon name="cash" focused={focused} color={color} size={24} />,
           }}
         />
         {/* 서비스 전체 현황 (가입·매칭·매출, 처리할 일, 쉬고 있는 파트너) */}
@@ -117,7 +122,7 @@ export default function AppLayout() {
           name="dashboard"
           options={{
             tabBarLabel: '현황',
-            tabBarIcon: ({ color }) => <Ionicons name="stats-chart" size={22} color={color} />,
+            tabBarIcon: ({ color, focused }) => <TabIcon name="stats-chart" focused={focused} color={color} size={22} />,
           }}
         />
         {/* 회원·파트너의 운영자 문의를 받는 곳 */}
@@ -125,7 +130,7 @@ export default function AppLayout() {
           name="chat"
           options={{
             tabBarLabel: '문의',
-            tabBarIcon: ({ color }) => <Ionicons name="chatbubble-ellipses" size={24} color={color} />,
+            tabBarIcon: ({ color, focused }) => <TabIcon name="chatbubble" focused={focused} color={color} size={24} />,
             tabBarBadge: unreadCount > 0 ? unreadCount : undefined,
           }}
         />
@@ -133,7 +138,7 @@ export default function AppLayout() {
           name="profile"
           options={{
             tabBarLabel: '설정',
-            tabBarIcon: ({ color }) => <Ionicons name="settings" size={24} color={color} />,
+            tabBarIcon: ({ color, focused }) => <TabIcon name="settings" focused={focused} color={color} size={24} />,
           }}
         />
         <Tabs.Screen name="home" options={{ href: null }} />
@@ -151,28 +156,28 @@ export default function AppLayout() {
           name="home"
           options={{
             tabBarLabel: '홈',
-            tabBarIcon: ({ color }) => <Ionicons name="home" size={24} color={color} />,
+            tabBarIcon: ({ color, focused }) => <TabIcon name="home" focused={focused} color={color} size={24} />,
           }}
         />
         <Tabs.Screen
           name="connectors"
           options={{
             tabBarLabel: '회원',
-            tabBarIcon: ({ color }) => <Ionicons name="people" size={24} color={color} />,
+            tabBarIcon: ({ color, focused }) => <TabIcon name="people" focused={focused} color={color} size={24} />,
           }}
         />
         <Tabs.Screen
           name="matching"
           options={{
             tabBarLabel: '매칭',
-            tabBarIcon: ({ color }) => <Ionicons name="link" size={24} color={color} />,
+            tabBarIcon: ({ color, focused }) => <TabIcon name="heart" focused={focused} color={color} size={24} />,
           }}
         />
         <Tabs.Screen
           name="chat"
           options={{
             tabBarLabel: '채팅',
-            tabBarIcon: ({ color }) => <Ionicons name="chatbubble-ellipses" size={24} color={color} />,
+            tabBarIcon: ({ color, focused }) => <TabIcon name="chatbubble" focused={focused} color={color} size={24} />,
             tabBarBadge: unreadCount > 0 ? unreadCount : undefined,
           }}
         />
@@ -180,7 +185,7 @@ export default function AppLayout() {
           name="profile"
           options={{
             tabBarLabel: '마이',
-            tabBarIcon: ({ color }) => <Ionicons name="person-circle" size={24} color={color} />,
+            tabBarIcon: ({ color, focused }) => <TabIcon name="person" focused={focused} color={color} size={24} />,
           }}
         />
         <Tabs.Screen name="alliances" options={{ href: null }} />
@@ -196,21 +201,21 @@ export default function AppLayout() {
         name="home"
         options={{
           tabBarLabel: '홈',
-          tabBarIcon: ({ color }) => <Ionicons name="home" size={24} color={color} />,
+          tabBarIcon: ({ color, focused }) => <TabIcon name="home" focused={focused} color={color} size={24} />,
         }}
       />
       <Tabs.Screen
         name="connectors"
         options={{
           tabBarLabel: '파트너',
-          tabBarIcon: ({ color }) => <Ionicons name="people" size={24} color={color} />,
+          tabBarIcon: ({ color, focused }) => <TabIcon name="people" focused={focused} color={color} size={24} />,
         }}
       />
       <Tabs.Screen
         name="chat"
         options={{
           tabBarLabel: '채팅',
-          tabBarIcon: ({ color }) => <Ionicons name="chatbubble-ellipses" size={24} color={color} />,
+          tabBarIcon: ({ color, focused }) => <TabIcon name="chatbubble" focused={focused} color={color} size={24} />,
           tabBarBadge: unreadCount > 0 ? unreadCount : undefined,
         }}
       />
@@ -218,7 +223,7 @@ export default function AppLayout() {
         name="profile"
         options={{
           tabBarLabel: '마이',
-          tabBarIcon: ({ color }) => <Ionicons name="person-circle" size={24} color={color} />,
+          tabBarIcon: ({ color, focused }) => <TabIcon name="person" focused={focused} color={color} size={24} />,
         }}
       />
       <Tabs.Screen name="alliances" options={{ href: null }} />

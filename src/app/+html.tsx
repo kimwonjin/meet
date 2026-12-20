@@ -4,6 +4,7 @@ import { ScrollViewStyleReset } from 'expo-router/html';
 // 웹 페이지의 기본 HTML (한국어 서비스이므로 lang="ko").
 // 링크 미리보기용 태그(og:*)는 _layout.tsx와 각 화면의 <Head>에서 넣는다.
 const BOOT_CSS = `#boot{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI",Roboto,sans-serif;transition:opacity .2s}
+[role="tab"]:focus,[role="tablist"] a:focus{outline:none}[role="tab"]:focus-visible{outline:2px solid #D9CCFF;outline-offset:-2px;border-radius:8px}
 #boot .t{font-size:28px;font-weight:800;color:#5B21FF;letter-spacing:-0.5px}
 #boot .s{font-size:14px;color:#87848D}
 #boot .d{width:28px;height:28px;border-radius:50%;border:3px solid #EDE4FF;border-top-color:#5B21FF;animation:bootspin .8s linear infinite}
