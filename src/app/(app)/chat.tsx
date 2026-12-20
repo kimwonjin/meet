@@ -1,6 +1,6 @@
 import { isAppHidden } from '@/lib/visibility';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Icon, IconText } from '@/components/Icon';
+import { Icon, IconText, Chevron } from '@/components/Icon';
 import { Removable, useUndoRemove } from '@/hooks/use-undo-remove';
 import { APP_MAX_WIDTH } from '@/lib/layout';
 import SkeletonScreen from '@/components/Skeleton';
@@ -365,7 +365,7 @@ export default function ChatScreen() {
         <KeyboardAvoidingView style={styles.threadContainer} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <View style={styles.threadHeader}>
             <TouchableOpacity onPress={closeThread} style={styles.threadBack}>
-              <Text style={styles.threadBackText}>‹</Text>
+              <Chevron dir="left" style={styles.threadBackText} />
             </TouchableOpacity>
             <Text style={styles.threadHeaderName}>{activeOther?.name}</Text>
             {activeOther && operator?.id !== activeOther.id && user?.role !== 'operator' ? (

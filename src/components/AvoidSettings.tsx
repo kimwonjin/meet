@@ -3,7 +3,7 @@
 // - 피할 사람 전화번호 등록 (안드로이드 크롬은 연락처에서 고르기 지원)
 // 상대는 내가 피하기에 넣었는지 알 수 없다
 import React, { useCallback, useState } from 'react';
-import { MenuIcon, IconText } from '@/components/Icon';
+import { MenuIcon, IconText, Chevron } from '@/components/Icon';
 import { Removable, useUndoRemove } from '@/hooks/use-undo-remove';
 import { ActivityIndicator, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -93,7 +93,7 @@ export function AvoidMenuRow({ styles: m }: { styles: { menuItem: any; menuIcon:
           <Text style={m.menuTitle}>아는 사람 피하기</Text>
           <Text style={[m.menuSub, !!sub && { color: '#5B21FF' }]}>{sub ? `켜짐 · ${sub}` : '같은 회사·지인과 소개되지 않게'}</Text>
         </View>
-        <Text style={m.arrow}>›</Text>
+        <Chevron dir="right" style={m.arrow} />
       </TouchableOpacity>
 
       <BottomSheet visible={open} onClose={() => setOpen(false)} title="아는 사람 피하기">
@@ -109,7 +109,7 @@ export function AvoidMenuRow({ styles: m }: { styles: { menuItem: any; menuIcon:
           </View>
           {!state.company && (
             <TouchableOpacity onPress={() => { setOpen(false); router.push({ pathname: '/profile', params: { open: 'profile' } }); }} accessibilityLabel="프로필에 회사 넣기">
-              <Text style={s.link}>프로필에 회사 넣기 ›</Text>
+              <Text style={s.link}>프로필에 회사 넣기 <Chevron dir="right" size={15} /></Text>
             </TouchableOpacity>
           )}
 

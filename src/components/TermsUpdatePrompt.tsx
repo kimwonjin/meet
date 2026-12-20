@@ -1,6 +1,7 @@
 // 약관이 바뀌었을 때 기존 회원·파트너에게 바뀐 점을 보여 주고 다시 동의받는다 (약관 제3조)
 // 예전 버전에 동의한 기록이 있는 사람에게만 뜬다. 닫으면 다음에 앱을 열 때 다시 알린다
 import React, { useEffect, useState } from 'react';
+import { Chevron } from '@/components/Icon';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import BottomSheet from './BottomSheet';
 import TermsSheet from './TermsSheet';
@@ -60,7 +61,7 @@ export default function TermsUpdatePrompt() {
           <View style={s.links}>
             {docs.map((d) => (
               <TouchableOpacity key={d} onPress={() => setViewDoc(d)} accessibilityLabel={`${TERMS_DOCS[d].title} 전문 보기`} hitSlop={6}>
-                <Text style={s.link}>{TERMS_DOCS[d].title} 보기 ›</Text>
+                <Text style={s.link}>{TERMS_DOCS[d].title} 보기 <Chevron dir="right" size={15} /></Text>
               </TouchableOpacity>
             ))}
           </View>

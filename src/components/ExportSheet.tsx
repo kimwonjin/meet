@@ -3,6 +3,7 @@
 // - 파트너별 합계: 그 달 파트너마다 건수·정산금·수수료 합계 (세금·장부용)
 // - 출금 내역: 이체할 계좌 정보 포함
 import React, { useState } from 'react';
+import { Chevron } from '@/components/Icon';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import BottomSheet from './BottomSheet';
 import { supabase } from '@/lib/supabase';
@@ -92,9 +93,9 @@ export default function ExportSheet({ visible, onClose }: { visible: boolean; on
   return (
     <BottomSheet visible={visible} onClose={onClose} title="엑셀로 내려받기">
       <View style={s.monthRow}>
-        <TouchableOpacity onPress={() => move(-1)} hitSlop={10} accessibilityLabel="이전 달"><Text style={s.arrow}>‹</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => move(-1)} hitSlop={10} accessibilityLabel="이전 달"><Chevron dir="left" style={s.arrow} /></TouchableOpacity>
         <Text style={s.month}>{ym.y}년 {ym.m}월</Text>
-        <TouchableOpacity onPress={() => !isThisMonth && move(1)} disabled={isThisMonth} hitSlop={10} accessibilityLabel="다음 달"><Text style={[s.arrow, isThisMonth && s.arrowOff]}>›</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => !isThisMonth && move(1)} disabled={isThisMonth} hitSlop={10} accessibilityLabel="다음 달"><Chevron dir="right" style={[s.arrow, isThisMonth && s.arrowOff]} /></TouchableOpacity>
       </View>
       <View style={{ gap: 10, paddingBottom: 8 }}>
         {item('settlements', '정산 내역', '만남 한 건마다 금액·수수료·정산금')}

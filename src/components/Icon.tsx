@@ -32,6 +32,15 @@ export function IconText({ name, text, children, style, size, numberOfLines }: {
   );
 }
 
+// 화살표: ▾·▴·›·‹ 글자 대신 굵은 선 화살표. 색은 감싼 글자나 style의 color를 따른다
+// size를 안 주면 style의 글자 크기보다 조금 크게 (최소 18)
+export function Chevron({ dir = 'down', size, style }: { dir?: 'up' | 'down' | 'left' | 'right'; size?: number; style?: StyleProp<TextStyle> }) {
+  const flat = StyleSheet.flatten(style) || {};
+  const sz = size ?? Math.max(18, Math.round(((flat.fontSize as number) || 16) * 1.05));
+  const name = dir === 'up' ? 'chevron-up' : dir === 'left' ? 'chevron-back' : dir === 'right' ? 'chevron-forward' : 'chevron-down';
+  return <Ionicons name={name} size={sz} style={[style, { fontSize: sz, fontWeight: undefined }]} />;
+}
+
 // 돋보기 아이콘이 붙은 검색창 (placeholder에 🔍를 넣던 것을 대신한다)
 export function SearchInput({ style, boxStyle, ...rest }: TextInputProps & { boxStyle?: StyleProp<ViewStyle> }) {
   return (

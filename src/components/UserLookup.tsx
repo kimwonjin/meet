@@ -1,7 +1,7 @@
 // 운영자 '회원·파트너 찾기': 이름이나 전화번호 뒷자리로 찾고, 한 사람의 상태를 보고, 대화·정지·해제
 // 목록 → 한 사람 보기 (2단계). 정지는 같은 시트 안에서 사유를 적고 한 번 더 누른다
 import React, { useEffect, useRef, useState } from 'react';
-import { IconText } from '@/components/Icon';
+import { IconText, Chevron } from '@/components/Icon';
 import { feeText, isFreeFee } from '@/lib/fee';
 import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -26,7 +26,7 @@ export function UserLookupRow({ style }: { style?: any }) {
     <>
       <TouchableOpacity style={[s.row, style]} onPress={() => setOpen(true)} accessibilityLabel="회원·파트너 찾기">
         <IconText name="search-outline" style={s.rowT}>회원·파트너 찾기</IconText>
-        <Text style={s.rowSub}>이름·번호 뒷자리로 ›</Text>
+        <Text style={s.rowSub}>이름·번호 뒷자리로 <Chevron dir="right" size={15} /></Text>
       </TouchableOpacity>
       <UserLookupSheet visible={open} onClose={() => setOpen(false)} />
     </>
@@ -117,7 +117,7 @@ export default function UserLookupSheet({ visible, onClose }: { visible: boolean
                       <Text style={s.itemSub}>{[u.withdrawn_at ? null : u.phone, u.gender === 'M' ? '남' : u.gender === 'F' ? '여' : null, u.age ? `${u.age}세` : null, u.location].filter(Boolean).join(' · ')}</Text>
                     </View>
                     {st && <Text style={[s.badge, { color: st.color, borderColor: st.color }]}>{st.label}</Text>}
-                    <Text style={s.arrow}>›</Text>
+                    <Chevron dir="right" style={s.arrow} />
                   </TouchableOpacity>
                 );
               })}

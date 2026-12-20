@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import BottomSheet from '@/components/BottomSheet';
-import { IconText } from '@/components/Icon';
+import { IconText, Chevron } from '@/components/Icon';
 import SkeletonScreen from '@/components/Skeleton';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { View, Text, StyleSheet, ActivityIndicator, FlatList, TouchableOpacity, TextInput } from 'react-native';
@@ -530,7 +530,7 @@ export default function SettlementsScreen() {
               <View>
               <TouchableOpacity style={styles.exportBtn} onPress={() => setExportOpen(true)} accessibilityLabel="엑셀로 내려받기">
                 <IconText name="download-outline" style={styles.exportBtnT}>엑셀로 내려받기</IconText>
-                <Text style={styles.exportBtnS}>월별 정산·출금 내역 ›</Text>
+                <Text style={styles.exportBtnS}>월별 정산·출금 내역 <Chevron dir="right" size={15} /></Text>
               </TouchableOpacity>
               <View style={styles.summaryRow}>
                 <View style={styles.summaryBox}>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import SkeletonScreen from '@/components/Skeleton';
-import { IconText } from '@/components/Icon';
+import { IconText, Chevron } from '@/components/Icon';
 import { flipProps, useFlip } from '@/hooks/use-flip';
 import { useSlidingIndicator } from '@/hooks/use-sliding-indicator';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
@@ -1098,7 +1098,7 @@ export default function MatchingScreen() {
       <View style={styles.proposeBarTop}>
         <Text style={styles.proposeBarNames} numberOfLines={1}>{memberName(selectedForMatch[0].id)} ↔ {memberName(selectedForMatch[1].id)}</Text>
         <TouchableOpacity onPress={() => setCompareOpen(true)} accessibilityLabel="두 회원 비교하기" hitSlop={8}>
-          <Text style={styles.compareLink}>나란히 비교 ›</Text>
+          <Text style={styles.compareLink}>나란히 비교 <Chevron dir="right" size={15} /></Text>
         </TouchableOpacity>
       </View>
       <TextInput
@@ -1229,7 +1229,7 @@ export default function MatchingScreen() {
                   {[m.name, m.gender === 'M' ? '남' : m.gender === 'F' ? '여' : null, m.age && `${m.age}세`, m.location].filter(Boolean).join(' · ')}
                   {partner && crossConnector ? <Text style={styles.pairChipSub}>  {partner}</Text> : null}
                 </Text>
-                <Text style={styles.pairChipLink}>보기 ›</Text>
+                <Text style={styles.pairChipLink}>보기 <Chevron dir="right" size={15} /></Text>
               </TouchableOpacity>
             );
           })}

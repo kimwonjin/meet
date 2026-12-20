@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import BusinessInfo from '@/components/BusinessInfo';
+import { Chevron } from '@/components/Icon';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth, type RecentLogin } from '@/contexts/AuthContext';
@@ -108,7 +109,7 @@ export default function LoginScreen() {
       {TEST_MODE && recentLogins.length > 0 && (
         <View style={styles.recent}>
           <TouchableOpacity onPress={() => setShowRecent(!showRecent)} accessibilityLabel={showRecent ? '테스트 계정 접기' : '테스트 계정 펼치기'} style={{ alignSelf: 'center', paddingVertical: 6 }}>
-            <Text style={styles.recentToggle}>테스트 계정 {recentLogins.length}개 {showRecent ? '▴' : '▾'}</Text>
+            <Text style={styles.recentToggle}>테스트 계정 {recentLogins.length}개 <Chevron dir={showRecent ? 'up' : 'down'} size={16} /></Text>
           </TouchableOpacity>
           {showRecent && recentLogins.map((item) => (
             <TouchableOpacity

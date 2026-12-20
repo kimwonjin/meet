@@ -1,6 +1,6 @@
 // 파트너 '자리 비움': 마이 메뉴 줄(AwayMenuRow) · 기간 고르기 시트 · 홈 배너(AwayBanner) · 채팅 안내(AwayChatNotice)
 import React, { useCallback, useEffect, useState } from 'react';
-import { MenuIcon, IconText } from '@/components/Icon';
+import { MenuIcon, IconText, Chevron } from '@/components/Icon';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import BottomSheet from './BottomSheet';
@@ -87,7 +87,7 @@ export function AwayMenuRow({ styles: m }: { styles: { menuItem: any; menuIcon: 
           <Text style={m.menuTitle}>자리 비움</Text>
           <Text style={[m.menuSub, state.until && { color: '#5B21FF' }]}>{state.until ? `${awayLabel(state.until)}까지 비우는 중` : '휴가 때 회원에게 답이 늦다고 알려요'}</Text>
         </View>
-        <Text style={m.arrow}>›</Text>
+        <Chevron dir="right" style={m.arrow} />
       </TouchableOpacity>
       <AwaySheet visible={open} onClose={() => setOpen(false)} until={state.until} onChanged={(u) => setState({ available: true, until: u })} />
     </>

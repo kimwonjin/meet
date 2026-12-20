@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { SearchInput } from '@/components/Icon';
+import { SearchInput, Chevron } from '@/components/Icon';
 import { EXTRA_CONDITIONS, JOB_CATEGORIES, MemberDetail } from '@/lib/memberDetails';
 import { DISTRICTS } from '@/lib/regions';
 
@@ -68,7 +68,7 @@ export function useMemberFilter(details?: Map<string, MemberDetail>, districts?:
         accessibilityLabel={open ? '필터 접기' : '필터 펼치기'}
       >
         <Text style={[styles.toggleText, (open || chipCount > 0) && styles.toggleTextOn]}>
-          필터{chipCount > 0 ? ` ${chipCount}` : ''} {open ? '▴' : '▾'}
+          필터{chipCount > 0 ? ` ${chipCount}` : ''} <Chevron dir={open ? 'up' : 'down'} size={16} />
         </Text>
       </TouchableOpacity>
     );

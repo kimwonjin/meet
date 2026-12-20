@@ -4,7 +4,7 @@
 // - 30일 동안 매칭 제안이 없는 파트너 (채팅으로 바로 연락)
 import React, { useCallback, useEffect, useState } from 'react';
 import Emoji3D from '@/components/Emoji3D';
-import { IconText } from '@/components/Icon';
+import { IconText, Chevron } from '@/components/Icon';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Redirect, useFocusEffect, useRouter } from 'expo-router';
 import { UserLookupRow } from '@/components/UserLookup';
@@ -199,7 +199,7 @@ export default function DashboardScreen() {
 
       <TouchableOpacity style={s.noticeBtn} onPress={() => setNoticeOpen(true)} accessibilityLabel="공지 보내기">
         <IconText name="megaphone-outline" style={s.noticeBtnT}>전체 공지 보내기</IconText>
-        <Text style={s.noticeBtnSub}>회원·파트너에게 알림으로 ›</Text>
+        <Text style={s.noticeBtnSub}>회원·파트너에게 알림으로 <Chevron dir="right" size={15} /></Text>
       </TouchableOpacity>
       <UserLookupRow style={s.lookupRow} />
       <BackupReminder style={s.lookupRow} />
@@ -212,7 +212,7 @@ export default function DashboardScreen() {
           <TouchableOpacity key={seg} style={s.todoRow} onPress={() => router.push({ pathname: '/settlements', params: { segment: seg } })} accessibilityLabel={`${label} ${n}건`}>
             <Text style={s.todoLabel}>{label}</Text>
             {seg === 'reports' && todo.reportsDue > 0 && <IconText name="alarm-outline" style={s.todoDue}>기한 임박 {todo.reportsDue}건</IconText>}
-            <Text style={[s.todoN, n > 0 && s.todoNOn]}>{n}건 ›</Text>
+            <Text style={[s.todoN, n > 0 && s.todoNOn]}>{n}건 <Chevron dir="right" size={15} /></Text>
           </TouchableOpacity>
         ))}
       </View>

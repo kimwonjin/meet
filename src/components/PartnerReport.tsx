@@ -9,7 +9,7 @@
 // - 거절 이유: 그 달 제안 중 회원이 거절하며 고른 이유별 건수 · 소감: 그 달 만남에서 내 회원이 남긴 한 줄 (SQL 전이면 숨김)
 import React, { useEffect, useMemo, useState } from 'react';
 import Emoji3D from '@/components/Emoji3D';
-import { IconText } from '@/components/Icon';
+import { IconText, Chevron } from '@/components/Icon';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import BottomSheet from './BottomSheet';
 import { supabase } from '@/lib/supabase';
@@ -146,11 +146,11 @@ export default function PartnerReportSheet({ visible, onClose }: { visible: bool
     <BottomSheet visible={visible} onClose={onClose} title="월간 리포트">
       <View style={s.monthRow}>
         <TouchableOpacity onPress={() => setYm(shift(ym.y, ym.m, -1))} hitSlop={10} accessibilityLabel="이전 달">
-          <Text style={s.arrow}>‹</Text>
+          <Chevron dir="left" style={s.arrow} />
         </TouchableOpacity>
         <Text style={s.month}>{ym.y}년 {ym.m}월</Text>
         <TouchableOpacity onPress={() => !isThisMonth && setYm(shift(ym.y, ym.m, 1))} disabled={isThisMonth} hitSlop={10} accessibilityLabel="다음 달">
-          <Text style={[s.arrow, isThisMonth && s.arrowOff]}>›</Text>
+          <Chevron dir="right" style={[s.arrow, isThisMonth && s.arrowOff]} />
         </TouchableOpacity>
       </View>
 

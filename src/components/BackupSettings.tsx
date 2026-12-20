@@ -1,6 +1,6 @@
 // 운영자 '전체 백업 내려받기' (설정 메뉴 줄 + 시트) · 현황 탭의 백업 알림 줄
 import React, { useCallback, useState } from 'react';
-import { MenuIcon, IconText } from '@/components/Icon';
+import { MenuIcon, IconText, Chevron } from '@/components/Icon';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import BottomSheet from './BottomSheet';
@@ -87,7 +87,7 @@ export function BackupMenuRow({ styles: m }: { styles: { menuItem: any; menuIcon
           <Text style={m.menuTitle}>전체 백업 내려받기</Text>
           <Text style={[m.menuSub, due && { color: '#E5484D' }]}>{lastLabel(last)}{due ? ' · 받아 두세요' : ''}</Text>
         </View>
-        <Text style={m.arrow}>›</Text>
+        <Chevron dir="right" style={m.arrow} />
       </TouchableOpacity>
       <BackupSheet visible={open} onClose={() => setOpen(false)} onDone={reload} />
     </>
@@ -107,7 +107,7 @@ export function BackupReminder({ style }: { style?: any }) {
       {due && (
         <TouchableOpacity style={[s.remind, style]} onPress={() => setOpen(true)} accessibilityLabel="백업하기">
           <IconText name="cloud-download-outline" style={s.remindT}>{d === null ? '아직 백업을 받지 않았어요' : `백업한 지 ${d}일이 지났어요`}</IconText>
-          <Text style={s.remindBtn}>백업하기 ›</Text>
+          <Text style={s.remindBtn}>백업하기 <Chevron dir="right" size={15} /></Text>
         </TouchableOpacity>
       )}
       <BackupSheet visible={open} onClose={() => setOpen(false)} onDone={reload} />

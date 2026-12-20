@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import SkeletonScreen from '@/components/Skeleton';
-import { IconText, SearchInput, Icon } from '@/components/Icon';
+import { IconText, SearchInput, Icon, Chevron } from '@/components/Icon';
 import { flipProps, useFlip } from '@/hooks/use-flip';
 import { useSlidingIndicator } from '@/hooks/use-sliding-indicator';
 import { feeText, isFreeFee } from '@/lib/fee';
@@ -947,7 +947,7 @@ export default function ConnectorsScreen() {
             accessibilityLabel="파트너 필터"
           >
             <Text style={[styles.pfToggleText, (pfOpen || pfCount > 0) && styles.pfToggleTextOn]}>
-              필터{pfCount > 0 ? ` ${pfCount}` : ''} {pfOpen ? '▴' : '▾'}
+              필터{pfCount > 0 ? ` ${pfCount}` : ''} <Chevron dir={pfOpen ? 'up' : 'down'} size={16} />
             </Text>
           </TouchableOpacity>
         </View>

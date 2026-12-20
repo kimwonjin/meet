@@ -1,5 +1,6 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Chevron } from '@/components/Icon';
 import { useRouter } from 'expo-router';
 import MemberIntro from '@/components/MemberIntro';
 import BusinessInfo from '@/components/BusinessInfo';
@@ -21,7 +22,7 @@ export default function AboutScreen() {
           <Text style={s.secondaryT}>{user ? '앱으로 가기 ›' : '이미 계정이 있어요 · 로그인'}</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={() => router.push('/partner')} style={s.partner} accessibilityLabel="파트너로 활동하기">
-          <Text style={s.partnerT}>소개해 주는 매니저이신가요? 파트너로 활동하기 ›</Text>
+          <Text style={s.partnerT}>소개해 주는 매니저이신가요? 파트너로 활동하기 <Chevron dir="right" size={15} /></Text>
         </TouchableOpacity>
         <BusinessInfo />
       </View>

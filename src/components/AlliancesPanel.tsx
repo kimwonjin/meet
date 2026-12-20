@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import SkeletonScreen from '@/components/Skeleton';
-import { IconText, SearchInput, Icon } from '@/components/Icon';
+import { IconText, SearchInput, Icon, Chevron } from '@/components/Icon';
 import { feeText, isFreeFee } from '@/lib/fee';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import {
@@ -406,7 +406,7 @@ export default function AlliancesPanel({ onIncoming }: { onIncoming?: (n: number
               {fewForFit && <Text style={styles.fitFew}>내 회원이 {ALLY_FIT_MIN_MEMBERS}명 이상 모이면 동맹 궁합을 알려 드려요</Text>}
               {rulesAvail && (
                 <TouchableOpacity onPress={() => { setRulesDraft(myRules); setRulesOpen(true); }} accessibilityLabel="내 동맹 받는 조건" hitSlop={6}>
-                  <IconText name="shield-checkmark-outline" style={styles.myRulesLine} numberOfLines={1}>내 동맹 받는 조건: {rulesSummary(myRules, myRegions) || '상관없음'} ›</IconText>
+                  <IconText name="shield-checkmark-outline" style={styles.myRulesLine} numberOfLines={1}>내 동맹 받는 조건: {rulesSummary(myRules, myRegions) || '상관없음'} <Chevron dir="right" size={15} /></IconText>
                 </TouchableOpacity>
               )}
             </View>
@@ -416,7 +416,7 @@ export default function AlliancesPanel({ onIncoming }: { onIncoming?: (n: number
               accessibilityLabel={filterOpen ? '필터 접기' : '필터 펼치기'}
             >
               <Text style={[styles.fToggleText, (filterOpen || filterCount > 0) && styles.fToggleTextOn]}>
-                필터{filterCount > 0 ? ` ${filterCount}` : ''} {filterOpen ? '▴' : '▾'}
+                필터{filterCount > 0 ? ` ${filterCount}` : ''} <Chevron dir={filterOpen ? 'up' : 'down'} size={16} />
               </Text>
             </TouchableOpacity>
           </View>
@@ -527,9 +527,9 @@ export default function AlliancesPanel({ onIncoming }: { onIncoming?: (n: number
                         <IconText name="shield-checkmark-outline" style={styles.cardRules} numberOfLines={1}>받는 조건: {rulesSummary(rulesMap[item.id] || DEFAULT_ALLY_RULES, regionsOf(item.main_region))}</IconText>
                       )}
                       {isIncoming ? (
-                        <IconText name="people-circle-outline" style={styles.incomingLink}>동맹 요청 받음 · 소개 보기 ›</IconText>
+                        <IconText name="people-circle-outline" style={styles.incomingLink}>동맹 요청 받음 · 소개 보기 <Chevron dir="right" size={15} /></IconText>
                       ) : (
-                        <Text style={styles.desc}>{isActive ? '동맹 중 · ' : ''}프로필 보기 ›</Text>
+                        <Text style={styles.desc}>{isActive ? '동맹 중 · ' : ''}프로필 보기 <Chevron dir="right" size={15} /></Text>
                       )}
                     </View>
                   </View>
@@ -790,7 +790,7 @@ export default function AlliancesPanel({ onIncoming }: { onIncoming?: (n: number
                       onPress={() => { const t = selectedAlly; setSelectedAlly(null); router.push({ pathname: '/connectors', params: { tab: 'ally', allyOf: t.id } }); }}
                       accessibilityLabel="회원 프로필 보기"
                     >
-                      <Text style={styles.noteSendText}>회원 프로필 보기 ›</Text>
+                      <Text style={styles.noteSendText}>회원 프로필 보기 <Chevron dir="right" size={15} /></Text>
                     </TouchableOpacity>
                   );
                 }

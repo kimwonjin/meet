@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { isPartnerIntroWritten } from '@/lib/partnerIntroState';
 import Emoji3D from '@/components/Emoji3D';
-import { IconText } from '@/components/Icon';
+import { IconText, Chevron } from '@/components/Icon';
 import CountUp from '@/components/CountUp';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import SkeletonScreen from '@/components/Skeleton';
@@ -892,7 +892,7 @@ export default function HomeScreen() {
             {todos.slice(1).map((t) => (
               <TouchableOpacity key={t.key} style={styles.aRow} onPress={t.go} accessibilityLabel={`${t.label} ${t.action}`}>
                 <Text style={styles.aRowT}>{t.name}</Text>
-                <Text style={styles.aRowC}>{t.total} <Text style={styles.aChev}>›</Text></Text>
+                <Text style={styles.aRowC}>{t.total} <Chevron dir="right" style={styles.aChev} /></Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -924,7 +924,7 @@ export default function HomeScreen() {
                     <Text style={[styles.guideLabel, st.done && styles.guideDoneT, i === current && styles.guideLabelNow]}>{st.label}</Text>
                     {!st.done && <Text style={styles.guideSub}>{st.sub}</Text>}
                   </View>
-                  {i === current && <Text style={styles.aChev}>›</Text>}
+                  {i === current && <Chevron dir="right" style={styles.aChev} />}
                 </TouchableOpacity>
               ))}
             </View>
@@ -959,7 +959,7 @@ export default function HomeScreen() {
           <Text style={[styles.aH3, { margin: 0, marginHorizontal: 0, marginTop: 0, marginBottom: 0 }]}>다가오는 만남</Text>
           {(upcomingAll.length > 0 || finishList.length > 0) && (
             <TouchableOpacity onPress={() => setScheduleOpen(true)} accessibilityLabel="일정 전체" hitSlop={8}>
-              <Text style={styles.aAct}>일정 전체 ›</Text>
+              <Text style={styles.aAct}>일정 전체 <Chevron dir="right" size={15} /></Text>
             </TouchableOpacity>
           )}
         </View>
@@ -987,7 +987,7 @@ export default function HomeScreen() {
         {waitingMatches.length > 0 && (
           <TouchableOpacity style={styles.aWait} onPress={() => router.push({ pathname: '/matching', params: { view: 'history', stage: 'waiting' } })} accessibilityLabel={`답을 기다리는 매칭 ${waitingMatches.length}건 보기`}>
             <Text style={styles.aWaitT}>답을 기다리는 매칭 {waitingMatches.length}건</Text>
-            <Text style={styles.aAct}>보기 ›</Text>
+            <Text style={styles.aAct}>보기 <Chevron dir="right" size={15} /></Text>
           </TouchableOpacity>
         )}
         {/* 동맹: 소개할 수 있는 회원을 늘리는 곳 (매칭 › 동맹으로 이어짐) */}
@@ -1013,7 +1013,7 @@ export default function HomeScreen() {
               {allySummary.incoming > 0 && (
                 <View style={styles.allyBadge}><Text style={styles.allyBadgeT}>새 요청 {allySummary.incoming}</Text></View>
               )}
-              <Text style={styles.aChev}>›</Text>
+              <Chevron dir="right" style={styles.aChev} />
             </TouchableOpacity>
           </>
         )}
@@ -1028,7 +1028,7 @@ export default function HomeScreen() {
                 <TouchableOpacity key={m.id} style={styles.schRow} onPress={() => { setScheduleOpen(false); focusMatch(m.id)(); }} accessibilityLabel={`${pair(m)} 완료 처리`}>
                   <Text style={styles.schTime}>{m.meeting_scheduled_at ? `${new Date(m.meeting_scheduled_at).getMonth() + 1}/${new Date(m.meeting_scheduled_at).getDate()}` : ''}</Text>
                   <Text style={styles.schWho} numberOfLines={1}>{pair(m)}{isAlly(m) ? ' (동맹)' : ''}</Text>
-                  <Text style={styles.schAct}>완료 처리 ›</Text>
+                  <Text style={styles.schAct}>완료 처리 <Chevron dir="right" size={15} /></Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -1042,7 +1042,7 @@ export default function HomeScreen() {
                 <TouchableOpacity key={m.id} style={styles.schRow} onPress={() => { setScheduleOpen(false); focusMatch(m.id)(); }} accessibilityLabel={`${pair(m)} 만남 보기`}>
                   {!!hhmm(m.meeting_scheduled_at) && <Text style={styles.schTime}>{hhmm(m.meeting_scheduled_at)}</Text>}
                   <Text style={styles.schWho} numberOfLines={1}>{pair(m)}{isAlly(m) ? ' (동맹)' : ''}</Text>
-                  <Text style={styles.schChev}>›</Text>
+                  <Chevron dir="right" style={styles.schChev} />
                 </TouchableOpacity>
               ))}
             </View>
@@ -1165,7 +1165,7 @@ export default function HomeScreen() {
                   {[item.partner.age && `${item.partner.age}세`, item.partner.location].filter(Boolean).join(' · ')}
                 </Text>
               </View>
-              <Text style={styles.partnerProfileLink}>프로필 보기 ›</Text>
+              <Text style={styles.partnerProfileLink}>프로필 보기 <Chevron dir="right" size={15} /></Text>
             </TouchableOpacity>
           )}
           {/* 파트너가 제안하며 남긴 한마디 */}
@@ -1315,7 +1315,7 @@ export default function HomeScreen() {
                 })()}
                 {/* 안전 수칙은 접어 두고 필요할 때 펼친다 */}
                 <TouchableOpacity onPress={() => setShowSafetyTips(!showSafetyTips)} accessibilityLabel={showSafetyTips ? '안전하게 만나는 법 접기' : '안전하게 만나는 법 보기'} style={styles.tipsToggle}>
-                  <IconText name="shield-checkmark-outline" style={styles.tipsToggleText}>안전하게 만나는 법 {showSafetyTips ? '▴' : '▾'}</IconText>
+                  <IconText name="shield-checkmark-outline" style={styles.tipsToggleText}>안전하게 만나는 법 <Chevron dir={showSafetyTips ? 'up' : 'down'} size={16} /></IconText>
                 </TouchableOpacity>
                 {showSafetyTips && (
                   <View style={styles.tipsBox}>
@@ -1588,7 +1588,7 @@ export default function HomeScreen() {
             return (
               <TouchableOpacity key={t.k} style={styles.aRow} onPress={() => openRow(t.k, rest)} accessibilityLabel={`${KIND[t.k].row} ${rest.length}건`}>
                 <Text style={styles.aRowT}>{KIND[t.k].row}</Text>
-                <Text style={styles.aRowC}>{rest.length} <Text style={styles.aChev}>›</Text></Text>
+                <Text style={styles.aRowC}>{rest.length} <Chevron dir="right" style={styles.aChev} /></Text>
               </TouchableOpacity>
             );
           })}
@@ -1619,7 +1619,7 @@ export default function HomeScreen() {
         <Text style={styles.mCreditV}>
           {remainingSessions === null ? '-' : <CountUp value={remainingSessions} format={(n) => `${n}회`} />}
           {inUseSessions > 0 && remainingSessions ? <Text style={styles.mCreditS}>  진행 중 {Math.min(inUseSessions, remainingSessions)}회</Text> : null}
-          {freeSessions > 0 && <Text style={styles.mCreditS}>  무료 {freeSessions}회 포함</Text>} ›
+          {freeSessions > 0 && <Text style={styles.mCreditS}>  무료 {freeSessions}회 포함</Text>} <Chevron dir="right" size={15} />
         </Text>
       </TouchableOpacity>
 
@@ -1627,7 +1627,7 @@ export default function HomeScreen() {
       {!isNew && profileFillState?.next && (profileGaps.length > 0 || profileFillState.pct < FILL_NUDGE_BELOW) && (
         <TouchableOpacity style={styles.aWait} onPress={() => router.push({ pathname: '/profile', params: { open: 'profile' } })} accessibilityLabel="프로필 채우기">
           <Text style={styles.aWaitT}>프로필 {profileFillState.pct}% · {profileFillState.next.hint}</Text>
-          <Text style={styles.aAct}>채우기 ›</Text>
+          <Text style={styles.aAct}>채우기 <Chevron dir="right" size={15} /></Text>
         </TouchableOpacity>
       )}
 
@@ -1662,13 +1662,13 @@ export default function HomeScreen() {
       {waitingList.length > 0 && (
         <TouchableOpacity style={styles.aWait} onPress={() => setMatchSheet({ title: `답을 기다리는 소개 ${waitingList.length}건`, ids: waitingList.map((m) => m.id) })} accessibilityLabel={`답을 기다리는 소개 ${waitingList.length}건 보기`}>
           <Text style={styles.aWaitT}>답을 기다리는 소개 {waitingList.length}건</Text>
-          <Text style={styles.aAct}>보기 ›</Text>
+          <Text style={styles.aAct}>보기 <Chevron dir="right" size={15} /></Text>
         </TouchableOpacity>
       )}
       {pastList.length > 0 && (
         <TouchableOpacity style={styles.aWait} onPress={() => setMatchSheet({ title: `지난 소개 ${pastList.length}건`, ids: pastList.map((m) => m.id) })} accessibilityLabel={`지난 소개 ${pastList.length}건 보기`}>
           <Text style={styles.aWaitT}>지난 소개 {pastList.length}건</Text>
-          <Text style={styles.aAct}>보기 ›</Text>
+          <Text style={styles.aAct}>보기 <Chevron dir="right" size={15} /></Text>
         </TouchableOpacity>
       )}
       <View style={{ height: 32 }} />

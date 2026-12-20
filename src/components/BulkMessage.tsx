@@ -1,6 +1,6 @@
 // 파트너 회원 탭 '여러 회원에게 보내기' 줄 + 시트: 받을 회원 고르기 → 글 쓰기(자주 쓰는 문구 불러오기) → 보내기
 import React, { useEffect, useMemo, useState } from 'react';
-import { SearchInput, IconText } from '@/components/Icon';
+import { SearchInput, IconText, Chevron } from '@/components/Icon';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import BottomSheet from './BottomSheet';
 import { useAuth } from '@/contexts/AuthContext';
@@ -17,7 +17,7 @@ export function BulkMessageRow({ members, style }: { members: Member[]; style?: 
     <>
       <TouchableOpacity style={[s.row, style]} onPress={() => setOpen(true)} accessibilityLabel="여러 회원에게 보내기">
         <IconText name="mail-outline" style={s.rowT}>여러 회원에게 보내기</IconText>
-        <Text style={s.rowSub}>연휴·안내 메시지 ›</Text>
+        <Text style={s.rowSub}>연휴·안내 메시지 <Chevron dir="right" size={15} /></Text>
       </TouchableOpacity>
       <BulkMessageSheet visible={open} onClose={() => setOpen(false)} members={members} />
     </>
@@ -110,7 +110,7 @@ function BulkMessageSheet({ visible, onClose, members }: { visible: boolean; onC
           <View style={s.textFoot}>
             <Text style={s.hint}>{NAME_TOKEN}을 넣으면 회원 이름으로 바뀌어요</Text>
             <TouchableOpacity onPress={() => { setShowPhrases(!showPhrases); if (!phrases && user) loadPhrases(user.id, user.name).then(setPhrases); }} hitSlop={8} accessibilityLabel="자주 쓰는 문구 불러오기">
-              <Text style={s.link}>문구 불러오기 {showPhrases ? '▴' : '▾'}</Text>
+              <Text style={s.link}>문구 불러오기 <Chevron dir={showPhrases ? 'up' : 'down'} size={16} /></Text>
             </TouchableOpacity>
           </View>
           {showPhrases && (

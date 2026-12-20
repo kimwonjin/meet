@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Chevron } from '@/components/Icon';
 
 export const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -50,7 +51,7 @@ export default function CalendarGrid({ isSelected, onPress, minDate, maxDate, in
           disabled={!canPrev}
           accessibilityLabel="이전 달"
         >
-          <Text style={[styles.monthArrow, !canPrev && styles.disabledText]}>‹</Text>
+          <Chevron dir="left" style={[styles.monthArrow, !canPrev && styles.disabledText]} />
         </TouchableOpacity>
         <Text style={styles.monthText}>{month.getFullYear()}년 {month.getMonth() + 1}월</Text>
         <TouchableOpacity
@@ -59,7 +60,7 @@ export default function CalendarGrid({ isSelected, onPress, minDate, maxDate, in
           disabled={!canNext}
           accessibilityLabel="다음 달"
         >
-          <Text style={[styles.monthArrow, !canNext && styles.disabledText]}>›</Text>
+          <Chevron dir="right" style={[styles.monthArrow, !canNext && styles.disabledText]} />
         </TouchableOpacity>
       </View>
 

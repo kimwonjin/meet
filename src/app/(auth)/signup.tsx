@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
+import { Chevron } from '@/components/Icon';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { clearPendingPartnerApply, consumeJustSignedUp, markJustSignedUp, peekPendingInvite, peekPendingPartnerApply, savePendingPartnerApply } from '@/lib/invite';
 import { calculateAge, signUpHopeful } from '@/lib/auth';
@@ -132,7 +133,7 @@ export default function SignupScreen() {
       <ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.topRow}>
           <TouchableOpacity onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={styles.backBtn} accessibilityLabel="뒤로가기">
-            <Text style={styles.back}>‹</Text>
+            <Chevron dir="left" style={styles.back} />
           </TouchableOpacity>
           <Text style={styles.title}>{asPartner && !invited ? '파트너 가입' : '회원 가입'}</Text>
         </View>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { BackupMenuRow } from '@/components/BackupSettings';
-import { MenuIcon, IconText, Icon, IconName } from '@/components/Icon';
+import { MenuIcon, IconText, Icon, IconName, Chevron } from '@/components/Icon';
 import { MEET_INTENTS, fetchMeetIntent, saveMeetIntent } from '@/lib/meetIntent';
 import { feeText, isFreeFee } from '@/lib/fee';
 import { PushMenuRow } from '@/components/PushSettings';
@@ -1073,7 +1073,7 @@ export default function ProfileScreen() {
               <Text style={styles.menuTitle}>내 프로필</Text>
               <Text style={styles.menuSub}>개인 정보 관리</Text>
             </View>
-            <Text style={styles.arrow}>›</Text>
+            <Chevron dir="right" style={styles.arrow} />
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.menuItem} onPress={() => setShowCreditsModal(true)}>
@@ -1082,7 +1082,7 @@ export default function ProfileScreen() {
               <Text style={styles.menuTitle}>이용권/결제</Text>
               <Text style={styles.menuSub}>충전, 이용권, 환불</Text>
             </View>
-            <Text style={styles.arrow}>›</Text>
+            <Chevron dir="right" style={styles.arrow} />
           </TouchableOpacity>
 
           </View></View>
@@ -1102,7 +1102,7 @@ export default function ProfileScreen() {
               <Text style={styles.menuTitle}>매칭 파트너</Text>
               <Text style={styles.menuSub}>우리 모임 친구들을 소개해 주세요</Text>
             </View>
-            <Text style={styles.arrow}>›</Text>
+            <Chevron dir="right" style={styles.arrow} />
           </TouchableOpacity>
 
           </View></View>
@@ -1127,7 +1127,7 @@ export default function ProfileScreen() {
               </View>
               <Text style={styles.menuSub}>초대 링크로 내 회원 모으기</Text>
             </View>
-            <Text style={styles.arrow}>›</Text>
+            <Chevron dir="right" style={styles.arrow} />
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.menuItem} onPress={() => setShowStoreModal(true)}>
@@ -1136,7 +1136,7 @@ export default function ProfileScreen() {
               <Text style={styles.menuTitle}>파트너 소개</Text>
               <Text style={styles.menuSub}>회원에게 보이는 소개 글·비용·지역</Text>
             </View>
-            <Text style={styles.arrow}>›</Text>
+            <Chevron dir="right" style={styles.arrow} />
           </TouchableOpacity>
 
           </View></View>
@@ -1148,7 +1148,7 @@ export default function ProfileScreen() {
               <Text style={styles.menuTitle}>정산</Text>
               <Text style={styles.menuSub}>이용권 사용 및 지급 내역</Text>
             </View>
-            <Text style={styles.arrow}>›</Text>
+            <Chevron dir="right" style={styles.arrow} />
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.menuItem} onPress={() => setShowReport(true)} accessibilityLabel="월간 리포트">
@@ -1157,7 +1157,7 @@ export default function ProfileScreen() {
               <Text style={styles.menuTitle}>월간 리포트</Text>
               <Text style={styles.menuSub}>이번 달 소개·만남·정산을 한눈에</Text>
             </View>
-            <Text style={styles.arrow}>›</Text>
+            <Chevron dir="right" style={styles.arrow} />
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.menuItem} onPress={() => setShowBankModal(true)}>
@@ -1166,7 +1166,7 @@ export default function ProfileScreen() {
               <Text style={styles.menuTitle}>계좌 정보</Text>
               <Text style={styles.menuSub}>출금 계좌 관리</Text>
             </View>
-            <Text style={styles.arrow}>›</Text>
+            <Chevron dir="right" style={styles.arrow} />
           </TouchableOpacity>
 
           </View></View>
@@ -1185,7 +1185,7 @@ export default function ProfileScreen() {
               <Text style={styles.menuTitle}>받은 후기</Text>
               <Text style={styles.menuSub}>회원들이 남긴 별점과 한마디</Text>
             </View>
-            <Text style={styles.arrow}>›</Text>
+            <Chevron dir="right" style={styles.arrow} />
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.menuItem} onPress={() => setShowCreditScoreModal(true)}>
@@ -1194,7 +1194,7 @@ export default function ProfileScreen() {
               <Text style={styles.menuTitle}>신뢰지표</Text>
               <Text style={styles.menuSub}>등급 및 신뢰 점수</Text>
             </View>
-            <Text style={styles.arrow}>›</Text>
+            <Chevron dir="right" style={styles.arrow} />
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.menuItem} onPress={() => router.push({ pathname: '/matching', params: { view: 'ally' } })}>
@@ -1203,7 +1203,7 @@ export default function ProfileScreen() {
               <Text style={styles.menuTitle}>동맹 관리</Text>
               <Text style={styles.menuSub}>매칭 › 동맹으로 이동해요</Text>
             </View>
-            <Text style={styles.arrow}>›</Text>
+            <Chevron dir="right" style={styles.arrow} />
           </TouchableOpacity>
 
           </View></View>
@@ -1218,7 +1218,7 @@ export default function ProfileScreen() {
               <Text style={styles.menuTitle}>역할 전환</Text>
               <Text style={styles.menuSub}>회원 화면으로 이동</Text>
             </View>
-            <Text style={styles.arrow}>›</Text>
+            <Chevron dir="right" style={styles.arrow} />
           </TouchableOpacity>
 
           </View></View>
@@ -1237,7 +1237,7 @@ export default function ProfileScreen() {
               <Text style={styles.menuTitle}>사업자 정보</Text>
               <Text style={styles.menuSub}>화면 하단·약관 표시, 결혼중개업 신고번호</Text>
             </View>
-            <Text style={styles.arrow}>›</Text>
+            <Chevron dir="right" style={styles.arrow} />
           </TouchableOpacity>
         )}
         {user?.role === 'operator' && (
@@ -1247,7 +1247,7 @@ export default function ProfileScreen() {
               <Text style={styles.menuTitle}>워터마크 번호로 회원 찾기</Text>
               <Text style={styles.menuSub}>캡처된 사진이 누구 화면인지 확인</Text>
             </View>
-            <Text style={styles.arrow}>›</Text>
+            <Chevron dir="right" style={styles.arrow} />
           </TouchableOpacity>
         )}
         {user?.role === 'operator' && <BackupMenuRow styles={styles} />}
@@ -1470,7 +1470,7 @@ export default function ProfileScreen() {
                 <Text style={styles.previewSub} numberOfLines={1}>채운 정도 {pct}%{missing.length ? ` · 빠진 것: ${missing.join(', ')}` : ' · 다 채웠어요'}</Text>
                 <View style={styles.previewBar}><View style={[styles.previewBarFill, { width: `${pct}%` }]} /></View>
               </View>
-              <Text style={styles.arrow}>›</Text>
+              <Chevron dir="right" style={styles.arrow} />
             </TouchableOpacity>
           );
         })()}
@@ -1713,7 +1713,7 @@ export default function ProfileScreen() {
           <View style={styles.wdTip}>
             <Text style={styles.wdTipT}>탈퇴하지 않고 새 소개만 멈출 수도 있어요. 정보와 이용권은 그대로 남아요</Text>
             <TouchableOpacity onPress={pauseInsteadOfWithdraw} disabled={pausingInstead} accessibilityLabel="탈퇴 대신 잠시 쉬기">
-              {pausingInstead ? <ActivityIndicator color="#5B21FF" size="small" style={{ alignSelf: 'flex-start' }} /> : <Text style={styles.wdTipLink}>탈퇴 대신 잠시 쉬기 ›</Text>}
+              {pausingInstead ? <ActivityIndicator color="#5B21FF" size="small" style={{ alignSelf: 'flex-start' }} /> : <Text style={styles.wdTipLink}>탈퇴 대신 잠시 쉬기 <Chevron dir="right" size={15} /></Text>}
             </TouchableOpacity>
           </View>
         )}
@@ -2123,7 +2123,7 @@ export default function ProfileScreen() {
                       onPress={() => { setShowCreditsModal(false); router.push({ pathname: '/connectors', params: { open: c.connectorId, buy: '1' } }); }}
                       accessibilityLabel={`${c.connectorName} 이용권 구매하기`}
                     >
-                      <Text style={styles.creditBuyBtnText}>이용권 구매하기 ›</Text>
+                      <Text style={styles.creditBuyBtnText}>이용권 구매하기 <Chevron dir="right" size={15} /></Text>
                     </TouchableOpacity>
                   </View>
                 ))
