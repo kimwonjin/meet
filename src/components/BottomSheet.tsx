@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import {
   Animated,
+  Dimensions,
   KeyboardAvoidingView,
   LayoutChangeEvent,
   Modal,
@@ -15,6 +16,19 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { APP_MAX_WIDTH } from '@/lib/layout';
 import { recentTap } from '@/lib/tapOrigin';
+import { Chevron } from '@/components/Icon';
+
+// 화면 넘김 방식: 이 안의 시트는 아래에서 올라오는 대신 '다음 화면'처럼 오른쪽에서 들어오고,
+// 닫으면 오른쪽으로 나가며 이전 화면이 왼쪽에서 제자리로 돌아온다 (마이 메뉴 등)
+// base: 뒤에 깔린 화면을 살짝 왼쪽으로 밀었다 되돌리는 값 (0 = 제자리, 1 = 밀림)
+type PushCtx = { base: Animated.Value; open: { current: number } };
+const PushContext = createContext<PushCtx | null>(null);
+export function PushSheetProvider({ children }: { children: (baseStyle: any) => React.ReactNode }) {
+  const base = useRef(new Animated.Value(0)).current;
+  const open = useRef(0);
+  const baseStyle = { flex: 1, transform: [{ translateX: base.interpolate({ inputRange: [0, 1], outputRange: [0, -70] }) }] };
+  return <PushContext.Provider value={{ base, open }}>{children(baseStyle)}</PushContext.Provider>;
+}
 
 interface BottomSheetProps {
   visible: boolean;
@@ -31,6 +45,18 @@ interface BottomSheetProps {
 // 되돌릴 수 없는 액션 확인(삭제·탈퇴 등)이 아니면 모달 대신 이 컴포넌트를 쓴다.
 export default function BottomSheet({ visible, onClose, title, children, footer, grow = false }: BottomSheetProps) {
   const insets = useSafeAreaInsets();
+  const pushCtx = useContext(PushContext);
+  const push = !!pushCtx && !grow;
+  const screenW = Math.min(Dimensions.get('window').width, APP_MAX_WIDTH);
+  const countedRef = useRef(false);
+  // 뒤 화면 밀기: 열린 넘김 시트가 하나라도 있으면 밀어 두고, 모두 닫히면 왼쪽에서 제자리로
+  const moveBase = (opening: boolean) => {
+    if (!pushCtx) return;
+    if (opening && !countedRef.current) { countedRef.current = true; pushCtx.open.current += 1; }
+    if (!opening && countedRef.current) { countedRef.current = false; pushCtx.open.current = Math.max(0, pushCtx.open.current - 1); }
+    Animated.spring(pushCtx.base, { toValue: pushCtx.open.current > 0 ? 1 : 0, useNativeDriver: false, speed: 16, bounciness: 0 }).start();
+  };
+  useEffect(() => () => { if (push) moveBase(false); }, []);
   // p: 0 = 닫힘, 1 = 열림. 열리는 중에 닫으면 그 자리에서 바로 되돌아간다 (같은 값을 반대로 움직이므로)
   const p = useRef(new Animated.Value(0)).current;
   const [mounted, setMounted] = useState(visible);
@@ -44,6 +70,7 @@ export default function BottomSheet({ visible, onClose, title, children, footer,
     Animated.spring(p, { toValue: to, useNativeDriver: false, speed: to ? 14 : 22, bounciness: to ? 5 : 0 }).start(({ finished }) => { if (finished) done?.(); });
 
   useEffect(() => {
+    if (push) moveBase(visible);
     if (visible) {
       if (!mounted) {
         // 새로 열 때만 위치를 다시 잡는다 (닫히던 중에 다시 열면 그 자리에서 이어서 열림)
@@ -81,7 +108,9 @@ export default function BottomSheet({ visible, onClose, title, children, footer,
           { scale: p.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }) },
         ],
       }
-    : { transform: [{ translateY: Animated.multiply(inv, sheetH.current) }] };
+    : push
+      ? { transform: [{ translateX: Animated.multiply(inv, screenW) }] }
+      : { transform: [{ translateY: Animated.multiply(inv, sheetH.current) }] };
 
   return (
     <Modal visible={mounted} transparent animationType="none" onRequestClose={onClose}>
@@ -90,16 +119,29 @@ export default function BottomSheet({ visible, onClose, title, children, footer,
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <View style={styles.backdrop}>
-          <Animated.View style={[StyleSheet.absoluteFill, styles.dim, { opacity: p.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: 'clamp' }) }]} />
+          <Animated.View style={[StyleSheet.absoluteFill, styles.dim, push && styles.dimLight, { opacity: p.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: 'clamp' }) }]} />
           <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="닫기" />
-          <Animated.View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }, sheetStyle]} onLayout={onSheetLayout}>
-            <View style={styles.handle} />
-            <View style={styles.header}>
-              <Text style={styles.title} numberOfLines={1}>{title}</Text>
-              <TouchableOpacity onPress={onClose} style={styles.close} accessibilityLabel="닫기">
-                <Text style={styles.closeText}>✕</Text>
-              </TouchableOpacity>
-            </View>
+          <Animated.View style={[styles.sheet, push && [styles.pushSheet, { paddingTop: insets.top }], { paddingBottom: Math.max(insets.bottom, 16) }, sheetStyle]} onLayout={onSheetLayout}>
+            {push ? (
+              // 넘김 화면: 왼쪽 위 뒤로가기 + 가운데 제목 (지금 위치를 항상 보여 준다)
+              <View style={styles.pushHeader}>
+                <TouchableOpacity onPress={onClose} style={styles.back} accessibilityLabel="뒤로" hitSlop={10}>
+                  <Chevron dir="left" size={26} style={{ color: '#322F38' }} />
+                </TouchableOpacity>
+                <Text style={styles.pushTitle} numberOfLines={1}>{title}</Text>
+                <View style={styles.back} />
+              </View>
+            ) : (
+              <>
+                <View style={styles.handle} />
+                <View style={styles.header}>
+                  <Text style={styles.title} numberOfLines={1}>{title}</Text>
+                  <TouchableOpacity onPress={onClose} style={styles.close} accessibilityLabel="닫기">
+                    <Text style={styles.closeText}>✕</Text>
+                  </TouchableOpacity>
+                </View>
+              </>
+            )}
             <ScrollView
               style={styles.body}
               contentContainerStyle={styles.bodyContent}
@@ -126,6 +168,12 @@ const styles = StyleSheet.create({
   },
   // 어두운 배경은 시트와 함께 서서히 (닫히는 중에도 같이 옅어진다)
   dim: { backgroundColor: 'rgba(0, 0, 0, 0.4)' },
+  dimLight: { backgroundColor: 'rgba(0, 0, 0, 0.12)' },
+  // 넘김 화면: 화면 전체를 덮는 새 화면 모양
+  pushSheet: { flex: 1, maxHeight: '100%', height: '100%', borderTopLeftRadius: 0, borderTopRightRadius: 0 },
+  pushHeader: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F1EFF4' },
+  back: { width: 40, alignItems: 'center', justifyContent: 'center' },
+  pushTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '700', color: '#322F38' },
   sheet: {
     maxHeight: '90%',
     width: '100%',
