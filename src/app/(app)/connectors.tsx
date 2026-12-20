@@ -755,18 +755,7 @@ export default function ConnectorsScreen() {
                   </View>
                 )}
                 {/* 동맹 회원 카드: 버튼 없이 깔끔하게. 매칭 제안·담당 파트너 채팅은 카드를 눌러 프로필에서 */}
-                {tabStatus === 'approved' && (
-                  <View style={styles.meta}>
-                    {/* '내 회원' 탭이라 '승인됨' 표시는 두지 않는다 */}
-                    <View />
-                    <TouchableOpacity
-                      style={styles.chatShortcutBtn}
-                      onPress={() => router.push({ pathname: '/chat', params: { with: item.id, name: item.business_name } })}
-                    >
-                      <IconText name="chatbubble-outline" text="채팅" style={styles.chatShortcutBtnText} />
-                    </TouchableOpacity>
-                  </View>
-                )}
+                {/* 내 회원 카드도 버튼 없이: 채팅·매칭 제안은 카드를 눌러 프로필에서 */}
               </View>
             )}
             scrollEnabled={false}
@@ -800,6 +789,19 @@ export default function ConnectorsScreen() {
                       accessibilityLabel="이 회원으로 매칭 제안하기"
                     >
                       <Text style={styles.proposeBtnText}>이 회원으로 매칭 제안하기</Text>
+                    </TouchableOpacity>
+                  )}
+                  {tabStatus === 'approved' && (
+                    <TouchableOpacity
+                      style={styles.allyChatBtn}
+                      onPress={() => {
+                        const c = selectedConnector;
+                        setSelectedConnector(null);
+                        router.push({ pathname: '/chat', params: { with: c.id, name: c.business_name || c.name } });
+                      }}
+                      accessibilityLabel="이 회원과 채팅"
+                    >
+                      <IconText name="chatbubble-outline" text="이 회원과 채팅" style={styles.allyChatBtnText} />
                     </TouchableOpacity>
                   )}
                   {tabStatus === 'approved' && user && !pausedIds.has(selectedConnector.id) && (
