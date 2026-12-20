@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { isPartnerIntroWritten } from '@/lib/partnerIntroState';
+import PartnerReportSheet from '@/components/PartnerReport';
 import Emoji3D from '@/components/Emoji3D';
-import { IconText, Chevron } from '@/components/Icon';
+import { Icon, IconText, Chevron } from '@/components/Icon';
 import CountUp from '@/components/CountUp';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import SkeletonScreen from '@/components/Skeleton';
@@ -146,7 +147,9 @@ export default function HomeScreen() {
   // 시작 가이드 '동맹 파트너 맺기': 맺은 동맹이 있는지, 보낸·받은 신청이 기다리는 중인지
   const [allyState, setAllyState] = useState<{ active: boolean; pending: boolean }>({ active: false, pending: false });
   // 홈 맨 아래 '동맹' 요약: 맺은 동맹 수, 내가 받은 요청 수, 동맹 회원 수 (null = 아직 모름)
-  const [allySummary, setAllySummary] = useState<{ partners: number; incoming: number; members: number } | null>(null);
+  const [allySummary, setAllySummary] = useState<{ partners: number; incoming: number; members: number; faces?: string[][] } | null>(null);
+  // 이번 달 성사 → 월간 리포트를 홈에서 바로 연다
+  const [showReport, setShowReport] = useState(false);
 
   // 후기를 남긴 매칭 / 후기 작성 중인 매칭
   const [reviewedMatchIds, setReviewedMatchIds] = useState<string[]>([]);
@@ -282,10 +285,15 @@ export default function HomeScreen() {
               : { data: [] as any[] };
             const goneIds = new Set((gone || []).map((u: any) => u.id));
             const count = pairs.filter((k) => !goneIds.has(k.split('|')[1])).length;
+            // 카드에 겹쳐 보여 줄 동맹 회원 얼굴 (사진 있는 회원 먼저, 최대 4명)
+            const live = memberIds.filter((id) => !goneIds.has(id)).slice(0, 12);
+            const { data: faceRows } = live.length ? await supabase.from('users').select('id, photo_urls').in('id', live) : { data: [] as any[] };
+            const faces = ((faceRows || []) as any[]).map((u) => (u.photo_urls || []) as string[]).sort((a, b) => (b.length ? 1 : 0) - (a.length ? 1 : 0)).slice(0, 4);
             setAllySummary({
               partners: active.length,
               incoming: rows.filter((a: any) => a.status === 'PENDING' && a.requested_by !== user.id).length,
               members: count || 0,
+              faces,
             });
           });
 
@@ -939,10 +947,10 @@ export default function HomeScreen() {
             <CountUp style={styles.aStatV} value={approvedMemberCount} format={(n) => `${n}명`} />
             <Text style={styles.aStatL}>내 회원</Text>
           </TouchableOpacity>
-          <View style={[styles.aStat, styles.aStatMid]} accessibilityLabel={`이번 달 성사 ${settledThisMonth}건`}>
+          <TouchableOpacity style={[styles.aStat, styles.aStatMid]} onPress={() => setShowReport(true)} accessibilityLabel={`이번 달 성사 ${settledThisMonth}건, 월간 리포트 보기`}>
             <CountUp style={styles.aStatV} value={settledThisMonth} format={(n) => `${n}건`} />
             <Text style={styles.aStatL}>이번 달 성사</Text>
-          </View>
+          </TouchableOpacity>
           <TouchableOpacity style={styles.aStat} onPress={() => router.push({ pathname: '/profile', params: { open: 'settlements' } })} accessibilityLabel="출금 가능 금액">
             {payoutAvailable === null ? (
               <Text style={styles.aStatV}>-</Text>
@@ -995,30 +1003,55 @@ export default function HomeScreen() {
           <>
             <View style={styles.band} />
             <Text style={styles.aH3}>동맹</Text>
-            <TouchableOpacity
-              style={styles.allyRow}
-              onPress={() => router.push({ pathname: '/matching', params: { view: 'ally' } })}
-              accessibilityLabel="동맹 관리 열기"
-            >
-              <View style={{ flex: 1 }}>
-                <Text style={styles.aWho}>
-                  {allySummary.partners > 0 ? `동맹 파트너 ${allySummary.partners}명` : '아직 동맹이 없어요'}
-                </Text>
-                <Text style={styles.aWhen}>
-                  {allySummary.partners > 0
-                    ? `동맹 회원 ${allySummary.members}명과도 소개할 수 있어요`
-                    : '동맹을 맺으면 다른 파트너 회원과도 소개할 수 있어요'}
-                </Text>
+            {allySummary.partners > 0 ? (
+              // 동맹 중: 소개할 수 있는 회원이 얼마나 늘었는지 크게 보여 주고, 바로 보러 가게 한다
+              <View style={styles.allyCard}>
+                <View style={styles.allyTop}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.allyKicker}>함께 소개할 수 있는 동맹 회원</Text>
+                    <CountUp style={styles.allyBig} value={allySummary.members} format={(n) => `${n}명`} />
+                    <Text style={styles.allySub}>동맹 파트너 {allySummary.partners}곳의 회원이에요</Text>
+                  </View>
+                  {!!allySummary.faces?.length && (
+                    <View style={styles.faces}>
+                      {allySummary.faces.map((f, i) => (
+                        <View key={i} style={[styles.face, { marginLeft: i ? -12 : 0, zIndex: 10 - i }]}><Avatar photoUrls={f} size={36} /></View>
+                      ))}
+                      {allySummary.members > allySummary.faces.length && (
+                        <View style={[styles.face, styles.faceMore, { marginLeft: -12 }]}><Text style={styles.faceMoreT}>+{allySummary.members - allySummary.faces.length}</Text></View>
+                      )}
+                    </View>
+                  )}
+                </View>
+                <TouchableOpacity style={styles.allyCta} onPress={() => router.push({ pathname: '/connectors', params: { tab: 'ally' } })} accessibilityLabel="동맹 회원 보러 가기">
+                  <Text style={styles.allyCtaT}>동맹 회원 보러 가기 <Chevron dir="right" size={16} /></Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.allyManage} onPress={() => router.push({ pathname: '/matching', params: { view: 'ally' } })} accessibilityLabel="동맹 관리 열기">
+                  <Text style={styles.allyManageT}>동맹 관리{allySummary.incoming > 0 ? '' : ' · 다른 파트너 찾기'}</Text>
+                  {allySummary.incoming > 0 && <View style={styles.allyBadge}><Text style={styles.allyBadgeT}>새 요청 {allySummary.incoming}</Text></View>}
+                  <Chevron dir="right" size={15} style={{ color: '#8F8C95' }} />
+                </TouchableOpacity>
               </View>
-              {allySummary.incoming > 0 && (
-                <View style={styles.allyBadge}><Text style={styles.allyBadgeT}>새 요청 {allySummary.incoming}</Text></View>
-              )}
-              <Chevron dir="right" style={styles.aChev} />
-            </TouchableOpacity>
+            ) : (
+              // 아직 동맹 없음: 왜 좋은지 한 줄 + 버튼 하나
+              <TouchableOpacity style={styles.allyEmpty} onPress={() => router.push({ pathname: '/matching', params: { view: 'ally' } })} accessibilityLabel="동맹 찾기">
+                <View style={styles.allyEmptyIcon}><Icon name="people-circle-outline" size={26} color="#5B21FF" /></View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.aWho}>다른 파트너와 동맹을 맺어 보세요</Text>
+                  <Text style={styles.aWhen}>소개할 수 있는 회원이 바로 늘어나요</Text>
+                </View>
+                {allySummary.incoming > 0 ? (
+                  <View style={styles.allyBadge}><Text style={styles.allyBadgeT}>새 요청 {allySummary.incoming}</Text></View>
+                ) : (
+                  <Text style={styles.allyFind}>찾기 <Chevron dir="right" size={15} /></Text>
+                )}
+              </TouchableOpacity>
+            )}
           </>
         )}
         <View style={{ height: 32 }} />
         <InviteSheet visible={showInvite} onClose={() => setShowInvite(false)} partnerName={user.name} />
+        <PartnerReportSheet visible={showReport} onClose={() => setShowReport(false)} />
         {/* 일정 전체: 격자 달력 대신 날짜별 세로 목록 (만남 없는 날은 생략) */}
         <BottomSheet visible={scheduleOpen} onClose={() => setScheduleOpen(false)} title="일정 · 앞으로 2주">
           {finishList.length > 0 && (
@@ -1872,7 +1905,22 @@ const styles = StyleSheet.create({
   aStatV: { fontSize: 19, fontWeight: '700', color: '#18151E' },
   aStatL: { fontSize: 12, color: '#8F8C95', marginTop: 3 },
   band: { height: 8, backgroundColor: '#F4F2F7', marginTop: 24 },
-  allyRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 20, paddingVertical: 8, paddingHorizontal: 2 },
+  allyCard: { marginHorizontal: 20, backgroundColor: '#F6F3FF', borderRadius: 16, padding: 16 },
+  allyTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  allyKicker: { fontSize: 12, color: '#6E5BB8', fontWeight: '600' },
+  allyBig: { fontSize: 28, fontWeight: '800', color: '#18151E', marginTop: 2 },
+  allySub: { fontSize: 13, color: '#65626B', marginTop: 2 },
+  faces: { flexDirection: 'row', alignItems: 'center' },
+  face: { borderWidth: 2, borderColor: '#F6F3FF', borderRadius: 20 },
+  faceMore: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#E6DEFF', alignItems: 'center', justifyContent: 'center' },
+  faceMoreT: { fontSize: 12, fontWeight: '700', color: '#5B21FF' },
+  allyCta: { marginTop: 14, backgroundColor: '#5B21FF', borderRadius: 12, paddingVertical: 13, alignItems: 'center' },
+  allyCtaT: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  allyManage: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingTop: 12 },
+  allyManageT: { fontSize: 13, color: '#65626B', fontWeight: '600' },
+  allyEmpty: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 20, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: '#E9E3FF', backgroundColor: '#FBFAFF' },
+  allyEmptyIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#F1ECFF', alignItems: 'center', justifyContent: 'center' },
+  allyFind: { fontSize: 14, fontWeight: '700', color: '#5B21FF' },
   allyBadge: { backgroundColor: '#5B21FF', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
   allyBadgeT: { color: '#fff', fontSize: 12, fontWeight: '700' },
   aH3: { fontSize: 17, fontWeight: '700', color: '#18151E', marginHorizontal: 22, marginTop: 20, marginBottom: 10 },
