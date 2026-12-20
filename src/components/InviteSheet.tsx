@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Platform, Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { IconText } from '@/components/Icon';
+import { ActivityIndicator, Image, Platform, Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Icon, IconText } from '@/components/Icon';
+import { supabase } from '@/lib/supabase';
+import { formatRegions, partnerIntro } from '@/lib/format';
+import { feeText } from '@/lib/fee';
 import * as Clipboard from 'expo-clipboard';
 import BottomSheet from './BottomSheet';
 import { useAuth } from '@/contexts/AuthContext';
@@ -22,11 +25,14 @@ export default function InviteSheet({ visible, onClose, partnerName }: { visible
   // 코드 링크(/c/코드)와 성과. DB 준비 전이면 예전 링크(/invite?p=)를 쓰고 성과 칸은 숨긴다
   const [code, setCode] = useState<string | null>(null);
   const [stats, setStats] = useState<InviteStats | null>(null);
+  // 링크 미리보기 예시에 쓸 내 파트너 정보 (회사명·소개·지역·비용)
+  const [me, setMe] = useState<any | null>(null);
   React.useEffect(() => {
     if (!visible || !user) return;
     fetchShareTemplates().then((t) => setHasTemplates(t.length > 0));
     getInviteCode(user.id).then(setCode);
     fetchInviteStats(user.id).then(setStats);
+    supabase.from('connectors').select('*').eq('id', user.id).maybeSingle().then(({ data }) => setMe(data));
   }, [visible, user?.id]);
   if (!user) return null;
   const url = code ? codeUrl(code) : inviteUrl(user.id);
@@ -64,10 +70,8 @@ export default function InviteSheet({ visible, onClose, partnerName }: { visible
       <Text style={styles.section}>내 초대 링크</Text>
       <Text style={styles.lead}>링크를 받은 사람이 가입하면 <Text style={styles.bold}>나에게 바로 연결</Text>돼요. 카톡·문자로 보내보세요.</Text>
 
-      <View style={styles.preview}>
-        <Text style={styles.previewLabel}>보내지는 내용</Text>
-        <Text style={styles.previewText} selectable>{message}</Text>
-      </View>
+      {/* 받는 사람 채팅방에서 보이는 모습 (실루엣): 보낸 글 + 링크 미리보기 카드 */}
+      <LinkPreviewMock message={message} url={url} code={code} me={me} partnerName={partnerName} />
 
       <TouchableOpacity style={[styles.primary, busy && styles.disabled]} onPress={share} disabled={busy} accessibilityLabel="초대장 공유하기">
         {busy ? <ActivityIndicator color="#fff" /> : <IconText name="mail-outline" style={styles.primaryText}>초대장 보내기</IconText>}
@@ -111,6 +115,56 @@ const styles = StyleSheet.create({
   help: { fontSize: 12, color: '#736F7A', lineHeight: 18, textAlign: 'center' },
 });
 
+function LinkPreviewMock({ message, url, code, me, partnerName }: { message: string; url: string; code: string | null; me: any; partnerName: string }) {
+  const origin = (() => { try { return new URL(url).origin; } catch { return ''; } })();
+  const fallback = `${origin}/og-invite.png`;
+  const [img, setImg] = useState(code ? `${origin}/api/og/connector/${code}` : fallback);
+  React.useEffect(() => { setImg(code ? `${origin}/api/og/connector/${code}` : fallback); }, [code, origin]);
+  const name = me?.business_name || partnerName;
+  const regions = formatRegions(me?.main_region);
+  const desc = partnerIntro(me) || [me?.career, regions ? `${regions} 지역` : '', feeText(me?.fee_per_session) ? `1회 ${feeText(me?.fee_per_session)}` : ''].filter(Boolean).join(' · ') || '가입하면 이 파트너에게 바로 연결돼요.';
+  const host = origin.replace(/^https?:\/\//, '');
+  return (
+    <View style={mock.wrap}>
+      <View style={mock.labelRow}>
+        <Icon name="phone-portrait-outline" size={14} color="#8B7BC8" />
+        <Text style={mock.label}>받는 사람 채팅방에서는 이렇게 보여요 (예시)</Text>
+      </View>
+      <View style={mock.chat}>
+        <View style={mock.bubble}>
+          <Text style={mock.msg} selectable>{message}</Text>
+        </View>
+        <View style={mock.card}>
+          <Image source={{ uri: img }} onError={() => { if (img !== fallback) setImg(fallback); }} style={mock.img} resizeMode="cover" accessibilityLabel="링크 미리보기 그림" />
+          <View style={mock.cardBody}>
+            <Text style={mock.cardTitle} numberOfLines={1}>{name} 파트너의 두두인연 초대장</Text>
+            <Text style={mock.cardDesc} numberOfLines={2}>{desc}</Text>
+            <Text style={mock.cardHost} numberOfLines={1}>{host}</Text>
+          </View>
+        </View>
+      </View>
+      <Text style={mock.note}>카톡·문자 앱마다 모양이 조금 달라요. 그림과 제목은 파트너 소개를 바탕으로 자동으로 만들어져요.</Text>
+    </View>
+  );
+}
+
+const mock = StyleSheet.create({
+  wrap: { marginBottom: 18 },
+  labelRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 8 },
+  label: { fontSize: 12, color: '#8B7BC8', fontWeight: '600' },
+  // 채팅방 바탕: 특정 메신저를 흉내 내지 않는 연한 회색
+  chat: { backgroundColor: '#EEF0F4', borderRadius: 14, padding: 12, alignItems: 'flex-end', gap: 6 },
+  bubble: { maxWidth: '86%', backgroundColor: '#fff', borderRadius: 14, borderTopRightRadius: 4, paddingHorizontal: 12, paddingVertical: 9 },
+  msg: { fontSize: 13, color: '#322F38', lineHeight: 19 },
+  card: { width: '86%', backgroundColor: '#fff', borderRadius: 12, overflow: 'hidden' },
+  img: { width: '100%', aspectRatio: 1200 / 630, backgroundColor: '#F7F4FF' },
+  cardBody: { paddingHorizontal: 12, paddingVertical: 10, gap: 3 },
+  cardTitle: { fontSize: 13, fontWeight: '700', color: '#211E27' },
+  cardDesc: { fontSize: 12, color: '#65626B', lineHeight: 17 },
+  cardHost: { fontSize: 11, color: '#A09CA8', marginTop: 2 },
+  note: { fontSize: 11, color: '#A09CA8', marginTop: 6, lineHeight: 16 },
+});
+
 function ToolSection({ id, title, sub, openTool, setOpenTool, children }: {
   id: string; title: string; sub: string; openTool: string | null; setOpenTool: (v: string | null) => void; children: React.ReactNode;
 }) {
@@ -122,7 +176,7 @@ function ToolSection({ id, title, sub, openTool, setOpenTool, children }: {
           <Text style={toolStyles.title}>{title}</Text>
           <Text style={toolStyles.sub}>{sub}</Text>
         </View>
-        <Text style={toolStyles.arrow}>{open ? '▴' : '▾'}</Text>
+        <Icon name={open ? 'chevron-up' : 'chevron-down'} size={22} color="#736F7A" />
       </TouchableOpacity>
       {open && <View style={toolStyles.body}>{children}</View>}
     </View>
